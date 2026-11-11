@@ -120,6 +120,40 @@ class ImageStack:
         finite = np.isfinite(self.flux).any(axis=(1, 2))
         return self.select((self.quality == 0) & finite)
 
+    def poisson_realization(self, exposure_seconds: float, *, seed: int | None = None) -> "ImageStack":
+        """Draw Poisson counts from expected electron-rate images [electron s^-1].
+
+        The returned stack remains in the input rate units. Pixel uncertainties
+        are the expected Poisson standard deviations divided by exposure time.
+        Read noise and detector-specific response terms are not included.
+        """
+        exposure_seconds = float(exposure_seconds)
+        if not np.isfinite(exposure_seconds) or exposure_seconds <= 0.0:
+            raise ValueError("exposure_seconds must be finite and positive")
+        unit = self.unit.casefold().replace(" ", "")
+        if unit not in {"e-/s", "electron/s", "electrons/s", "electron/second", "electrons/second"}:
+            raise ValueError("Poisson realization requires electron-per-second image units")
+        if seed is not None and (isinstance(seed, bool) or not isinstance(seed, (int, np.integer))):
+            raise ValueError("seed must be an integer or None")
+        expected_counts = np.asarray(self.flux, dtype=float) * exposure_seconds
+        if not np.isfinite(expected_counts).all() or np.any(expected_counts < 0.0):
+            raise ValueError("expected electron rates must be finite and nonnegative")
+        counts = np.random.default_rng(seed).poisson(expected_counts)
+        return replace(
+            self,
+            flux=counts / exposure_seconds,
+            error=np.sqrt(expected_counts) / exposure_seconds,
+            label=f"{self.label}, Poisson realization".strip(", "),
+            metadata={
+                **self.metadata,
+                "photometry": "Poisson realization of expected electron counts",
+                "noise_model": "independent Poisson electron counts",
+                "exposure_seconds": exposure_seconds,
+                "poisson_seed": None if seed is None else int(seed),
+                "read_noise": "omitted",
+            },
+        )
+
     def sorted(self) -> "ImageStack":
         """Return the frames in increasing time order."""
         return self.select(np.argsort(self.time, kind="stable"))

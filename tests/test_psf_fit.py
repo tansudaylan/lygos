@@ -27,8 +27,10 @@ def test_polynomial_psf_uses_supplied_coefficients_and_preserves_background(inde
     expected = np.zeros((side, side, 2) if multi_frame else (side, side)) + background
     powers = [(1, 0), (0, 1), (1, 1), (2, 0), (0, 2),
               (2, 1), (1, 2), (3, 0), (0, 3)]
-    for row in range(1, 6):
-        for column in range(1, 6):
+    support_start = int(xpos[0]) - state.numbsideevalhalf + 1
+    support_stop = int(xpos[0]) + state.numbsideevalhalf
+    for row in range(support_start, support_stop):
+        for column in range(support_start, support_stop):
             dx = x_grid[row, column] - xpos[0]
             dy = y_grid[row, column] - ypos[0]
             profile = sum(value * dx**power_x * dy**power_y

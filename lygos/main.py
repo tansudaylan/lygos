@@ -583,9 +583,9 @@ def retr_cntpmodl(gdat, p, strgmodl, xpos, ypos, cnts, cntpbackscal, parapsfn, t
              
             for k in range(xpos.size):
                 
-                # temp check if -1 is correct
-                arryxpos = np.arange(int(xpos[k]) - gdat.numbsideevalhalf, int(xpos[k]) + gdat.numbsideevalhalf - 1)
-                arryypos = np.arange(int(ypos[k]) - gdat.numbsideevalhalf, int(ypos[k]) + gdat.numbsideevalhalf - 1)
+                # Center the odd-sized PSF stamp on the source's pixel.
+                arryxpos = np.arange(int(xpos[k]) - gdat.numbsideevalhalf + 1, int(xpos[k]) + gdat.numbsideevalhalf)
+                arryypos = np.arange(int(ypos[k]) - gdat.numbsideevalhalf + 1, int(ypos[k]) + gdat.numbsideevalhalf)
                 arryxposmesh, arryyposmesh = np.meshgrid(arryxpos, arryypos)
                 arryxposmesh = arryxposmesh.flatten()
                 arryyposmesh = arryyposmesh.flatten()

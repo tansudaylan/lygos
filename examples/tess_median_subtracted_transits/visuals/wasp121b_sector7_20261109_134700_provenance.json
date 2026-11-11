@@ -1,0 +1,28 @@
+{
+  "animation": "wasp121b_sector7_20261109_134700_median_subtracted.gif",
+  "aperture_pixels": 20,
+  "coordinates_deg": [
+    107.60025252,
+    -39.09738071
+  ],
+  "difference_reference": "Per-pixel temporal median over selected good frames",
+  "epoch_bjd": 2458504.748003,
+  "good_frames": 1086,
+  "image_shape": [
+    15,
+    15
+  ],
+  "input_name": "tess-s0007-3-2_107.600253_-39.097381_15x15_astrocut.fits",
+  "input_sha256": "7d4cf096c382c1653e7584c82b3d12532b220d8ba0b75c4c64a95f6296f388e6",
+  "input_source": "TESSCut",
+  "interpretation": "Observed TESSCut image residuals and aperture photometry; the phase-folded light curve is not a new transit or phase-curve detection.",
+  "nonempty_phase_bins": 60,
+  "period_days": 1.2749255,
+  "phase_bin_error": "Quadrature propagation of per-exposure uncertainties; temporal correlations are not modeled",
+  "phase_curve": "wasp121b_sector7_20261109_134700_phase_folded.png",
+  "phase_curve_format": "png",
+  "sector": 7,
+  "signal_type": "Transit and orbital phase curve",
+  "target": "WASP-121 b",
+  "tic_id": 22529346
+}

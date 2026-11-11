@@ -103,6 +103,37 @@ def test_stack_selection_quality_and_concatenation():
         ImageStack(flux=np.zeros((3, 4, 4)), time=[0.0, 1.0])
 
 
+def test_poisson_realization_uses_expected_counts_and_preserves_input():
+    from lygos import ImageStack
+
+    stack = ImageStack(
+        flux=np.full((3, 4, 4), 10.0), time=np.array([1.0, 2.0, 3.0]),
+        unit="e-/s", mission="ULTRASAT", metadata={"simulated": True},
+    )
+    original_flux = stack.flux.copy()
+
+    first = stack.poisson_realization(5.0, seed=17)
+    repeated = stack.poisson_realization(5.0, seed=17)
+
+    assert first.error.shape == first.flux.shape
+    assert first.metadata["exposure_seconds"] == 5.0
+    assert first.metadata["poisson_seed"] == 17
+    assert first.metadata["read_noise"] == "omitted"
+    np.testing.assert_array_equal(first.flux, repeated.flux)
+    np.testing.assert_allclose(first.error, np.sqrt(50.0) / 5.0)
+    np.testing.assert_array_equal(stack.flux, original_flux)
+    assert stack.error is None
+
+
+@pytest.mark.parametrize("exposure_seconds", [0.0, -1.0, np.nan, np.inf])
+def test_poisson_realization_rejects_invalid_exposure(exposure_seconds):
+    from lygos import ImageStack
+
+    stack = ImageStack(flux=np.ones((2, 3, 3)), time=[1.0, 2.0], unit="e-/s")
+    with pytest.raises(ValueError, match="exposure_seconds"):
+        stack.poisson_realization(exposure_seconds, seed=1)
+
+
 def test_tess_past_flags_default_false_for_non_tess_pointings():
     flags = _build_tess_past_flags([1], [], current_sector=65)
     np.testing.assert_array_equal(flags, [False])
@@ -281,6 +312,45 @@ def test_ultrasat_example_records_illustrative_response_limits(tmp_path, monkeyp
     assert "not an NUV spectral conversion" in metadata["magnitude_conversion"]
     assert metadata["cadence_seconds"] == metadata["exposure_seconds"] == 300.0
     assert "no readout gaps" in metadata["timing_model"]
+
+
+def test_ultrasat_example_can_draw_poisson_observations(tmp_path, monkeypatch):
+    import importlib.util
+    from pathlib import Path
+    from types import SimpleNamespace
+
+    path = Path(__file__).resolve().parents[1] / "examples" / "ultrasat_synthetic" / "ultrasat_synthetic.py"
+    specification = importlib.util.spec_from_file_location("ultrasat_poisson_example", path)
+    example = importlib.util.module_from_spec(specification)
+    specification.loader.exec_module(example)
+
+    def simulate(**configuration):
+        time = np.asarray(configuration["listtime"][0][0], dtype=float)
+        cube = np.full((5, 5, time.size), 10.0)
+        cube[2, 2, :] += 100.0
+        return {
+            "cntpdata": cube,
+            "listtime": [[time]],
+            "timeexpo": configuration["timeexpo"],
+            "refr": SimpleNamespace(catl=[[[{"xpos": [2.0], "ypos": [2.0]}]]]),
+        }
+
+    monkeypatch.setattr(example.lygos, "init", simulate)
+    monkeypatch.setattr(example.lygos, "get_data_path", lambda: tmp_path / "data")
+    monkeypatch.setattr(example.lygos, "plot_image", lambda *args, **kwargs: None)
+    monkeypatch.setattr(example.lygos, "plot_light_curve", lambda *args, **kwargs: None)
+    monkeypatch.setattr(example, "VISUAL_PATH", tmp_path / "visuals")
+
+    result = example.simulate_target(
+        "Synthetic target", duration_hours=1.0, number_side=5,
+        poisson_realization=True, seed=17,
+    )
+
+    stack = result["stack"]
+    assert stack.error is not None
+    assert stack.metadata["noise_model"] == "independent Poisson electron counts"
+    assert "Poisson realization" in stack.label
+    assert all("_poisson" in path.stem for path in result["paths"])
 
 
 @pytest.mark.parametrize('exposure_seconds', [None, 300.0, 0.0, -1.0, np.nan, np.inf, -np.inf])
@@ -543,7 +613,9 @@ def test_find_roman_images_selects_covering_detectors(monkeypatch):
 
 
 @pytest.mark.parametrize('typeplotback', [None, 'white', 'dark'])
-def test_visualizations_write_images_and_animations(tmp_path, typeplotback):
+def test_visualizations_write_images_and_animations(tmp_path, typeplotback, monkeypatch):
+    import lygos.visualization as visualization
+
     stack = synthetic_stack(number=8)
     aperture = stack.circular_aperture(3.0)
     light_curve = stack.aperture_photometry(aperture)
@@ -558,8 +630,22 @@ def test_visualizations_write_images_and_animations(tmp_path, typeplotback):
             pixels = np.asarray(image.convert('RGB'))
             assert tuple(pixels[0, 0]) == background
             assert np.any(pixels != background)
+    frame_layouts = []
+    figure_to_frame = visualization.figure_to_frame
+
+    def capture_frame_layout(figure, *args, **kwargs):
+        figure.canvas.draw()
+        frame_layouts.append((figure.canvas.get_width_height(),
+                              tuple(axis.get_position().bounds for axis in figure.axes)))
+        return figure_to_frame(figure, *args, **kwargs)
+
+    monkeypatch.setattr(visualization, "figure_to_frame", capture_frame_layout)
     animation = lygos.animate_stack(stack, tmp_path / "movie", aperture=aperture, light_curve=light_curve,
                                     difference=True, typeplotback=typeplotback)
+    assert len(frame_layouts) == len(stack)
+    for dimensions, axes in frame_layouts[1:]:
+        assert dimensions == frame_layouts[0][0]
+        np.testing.assert_allclose(axes, frame_layouts[0][1], atol=1e-8, rtol=0.0)
     with Image.open(animation) as gif:
         assert gif.n_frames == len(stack)
         for index in range(gif.n_frames):

@@ -1,0 +1,30 @@
+{
+  "animation": "toi1233_sector10_20261109_135300_median_subtracted.gif",
+  "aperture_pixels": 20,
+  "coordinates_deg": [
+    186.57454836,
+    -51.36283725
+  ],
+  "difference_reference": "Per-pixel temporal median over selected good frames",
+  "ephemeris_doi": "10.3847/1538-3881/abd73e",
+  "ephemeris_reference": "Daylan et al. (2021a)",
+  "epoch_bjd": 2458572.1128,
+  "good_frames": 1099,
+  "image_shape": [
+    15,
+    15
+  ],
+  "input_name": "tess-s0010-2-2_186.574548_-51.362837_15x15_astrocut.fits",
+  "input_sha256": "98cdb095987c09c94cb581d5af1bcc9604b57a38dca92bc2ac22b4f651cd873b",
+  "input_source": "TESSCut",
+  "interpretation": "Observed TESSCut image residuals and aperture photometry; the phase-folded light curve is not a new transit or phase-curve detection.",
+  "nonempty_phase_bins": 60,
+  "period_days": 3.79523,
+  "phase_bin_error": "Quadrature propagation of per-exposure uncertainties; temporal correlations are not modeled",
+  "phase_curve": "toi1233_sector10_20261109_135300_phase_folded.png",
+  "phase_curve_format": "png",
+  "sector": 10,
+  "signal_type": "Planet b transit",
+  "target": "TOI-1233",
+  "tic_id": 260647166
+}

@@ -40,6 +40,7 @@ def simulate_target(
     start_jd: float = DEFAULT_START_JD,
     seed: int = 0,
     typefileplot: str = "png",
+    poisson_realization: bool = False,
 ) -> dict[str, object]:
     """Simulate illustrative count-rate images for a MAST-resolvable target."""
     if not target.strip():
@@ -50,6 +51,8 @@ def simulate_target(
         raise ValueError("duration must be positive and cutout side must be odd and at least 5 pixels")
     if typefileplot not in ("png", "pdf"):
         raise ValueError("typefileplot must be 'png' or 'pdf'")
+    if not isinstance(poisson_realization, bool):
+        raise ValueError("poisson_realization must be Boolean")
 
     lygos.get_data_path()
     time_jd, cadence_seconds, exposure_seconds = generate_ultrasat_time_series(
@@ -107,6 +110,8 @@ def simulate_target(
             "mission_observing_modes_url": "https://www.weizmann.ac.il/ultrasat/science-mission/modes-of-operation/modes-of-operation",
         },
     )
+    if poisson_realization:
+        stack = stack.poisson_realization(exposure_seconds, seed=seed)
     catalog = result["refr"].catl[0][0][0]
     target_center = (float(catalog["xpos"][0]), float(catalog["ypos"][0]))
     aperture = stack.circular_aperture(radius=2.5, center=target_center)
@@ -114,8 +119,9 @@ def simulate_target(
     light_curve = background_subtracted.aperture_photometry(aperture)
     VISUAL_PATH.mkdir(parents=True, exist_ok=True)
 
-    image_path = VISUAL_PATH / f"{slug}_ultrasat_median.{typefileplot}"
-    curve_path = VISUAL_PATH / f"{slug}_ultrasat_aperture_light_curve.{typefileplot}"
+    suffix = "_poisson" if poisson_realization else ""
+    image_path = VISUAL_PATH / f"{slug}_ultrasat_median{suffix}.{typefileplot}"
+    curve_path = VISUAL_PATH / f"{slug}_ultrasat_aperture_light_curve{suffix}.{typefileplot}"
     lygos.plot_image(
         stack,
         image_path,
@@ -150,6 +156,8 @@ def main() -> int:
     parser.add_argument("--maximum-catalog-magnitude", type=float, default=16.0)
     parser.add_argument("--start-jd", type=float, default=DEFAULT_START_JD)
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--poisson-realization", action="store_true",
+                        help="draw a seeded Poisson realization from expected count rates")
     add_plot_arguments(parser)
     arguments = parser.parse_args()
     simulate_target(
@@ -160,6 +168,7 @@ def main() -> int:
         start_jd=arguments.start_jd,
         seed=arguments.seed,
         typefileplot=arguments.typefileplot,
+        poisson_realization=arguments.poisson_realization,
     )
     return 0
 

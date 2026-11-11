@@ -3,8 +3,6 @@
 ## Overview
 I start with the pixels when tracing a light curve back to its image. Lygos retrieves image time series from the Transiting Exoplanet Survey Satellite (TESS) and the Nancy Grace Roman Space Telescope, then extracts TESS light curves with image-based photometry. A neighboring star can contribute flux to a target aperture, so the pixels show who shares it. Documentation is at https://lygos.readthedocs.io, with its source in `docs/`.
 
-Pliny records Lygos as an earlier name for Byzantium in [*Natural History* 4.11](https://en.wikisource.org/wiki/Natural_History_(Rackham,_Jones,_%26_Eichholz)/Book_4). The name's deeper etymology is uncertain. It suits a pipeline that traces light curves back to the image pixels that produced them.
-
 Run `python -m pytest -q` from the checkout to execute the tests. The project
 uses pytest's importlib mode by default, allowing test directories from multiple
 checkouts to be collected together even when test filenames match.
@@ -54,6 +52,33 @@ lygos.animate_stack(roman.subtract_background(), "supernova", difference=True)
 
 ![Roman J129 difference images of a simulated Type Ia supernova with its light curve](examples/roman_time_domain_supernova/visuals/roman_supernova_difference_animation.gif)
 
+### Transit and phase-curve image residuals
+
+The [TOI-1233 and WASP-121 b example](examples/tess_median_subtracted_transits/run.ipynb)
+downloads public TESSCut pixel time series for TIC 260647166 in Sector 10 and
+TIC 22529346 in Sector 7. It animates each stack after subtracting its temporal
+median, using one symmetric image scale and an aperture light curve marked at
+the current frame. A companion phase-folded plot separates individual exposures
+from median phase bins so the transit and orbital modulation can be inspected
+without high outliers setting the plot range. Run
+`python examples/tess_median_subtracted_transits/run.py --target both` to
+retrieve the images and write timestamped GIFs, phase curves, and provenance
+manifests. These are observed TESSCut images and aperture fluxes. The phase fold
+is a visualization of known ephemerides, not a new detection.
+I use the animation to keep the pixel-level context that aperture photometry
+compresses into one flux value per exposure.
+I save the folded curve as a 300-dpi PNG by default; pass `--typefileplot pdf` to
+save a PDF instead. The median-subtracted animation remains a GIF.
+
+| TOI-1233 b transit | WASP-121 b transit and phase curve |
+|---|---|
+| ![TOI-1233 Sector 10 TESSCut aperture flux folded on the published planet-b ephemeris](examples/tess_median_subtracted_transits/visuals/toi1233_sector10_20261109_135314_phase_folded.png) | ![WASP-121 b Sector 7 TESSCut aperture flux folded on its published ephemeris](examples/tess_median_subtracted_transits/visuals/wasp121b_sector7_20261109_135314_phase_folded.png) |
+
+I fold TOI-1233 on the published ephemeris from [Daylan et al. (2021a)](https://doi.org/10.3847/1538-3881/abd73e). I use the published WASP-121 b ephemeris from [Daylan et al. (2021b)](https://doi.org/10.3847/1538-3881/abd8d2). The plotted flux points are measured TESSCut aperture photometry.
+
+[TOI-1233 median-subtracted image animation](examples/tess_median_subtracted_transits/visuals/toi1233_sector10_20261109_135314_median_subtracted.gif) and [WASP-121 b median-subtracted image animation](examples/tess_median_subtracted_transits/visuals/wasp121b_sector7_20261109_135314_median_subtracted.gif).
+The paired provenance JSON files record the cached TESSCut names and SHA-256 hashes.
+
 Examples in `examples/tess_cutout_time_series/`, `examples/tess_full_frame_images/`, and `examples/roman_time_domain_supernova/` use only public data.
 
 ## TESS sector coverage
@@ -94,6 +119,13 @@ Lygos's ULTRASAT zeropoint. Tmag is not converted from a measured ultraviolet
 spectrum, and the simulation adds neither shot nor read noise. It has no
 measured instrument response, so the pixel scale, PSF, and count rates are
 illustrative.
+
+Pass `--poisson-realization` to draw independent electron counts using each
+300-second exposure and return the realized rates with expected Poisson pixel
+uncertainties. The output filenames include `_poisson`, so expected-rate figures
+remain unchanged. The shared `ImageStack.poisson_realization(exposure_seconds,
+seed=...)` method applies only to finite, nonnegative electron-rate images.
+It omits read noise and detector-specific response terms.
 
 The `timeexpo` argument to `lygos.init` takes values in days, nested by
 instrument and pointing. When `booldiag` is true, each supplied value must be
@@ -168,3 +200,7 @@ python examples/public_tess_target_pixel.py --typefileplot png
 ![WASP-121 TESS Sector 7 target-pixel image](examples/public_tess_target_pixel.png)
 
 The example queries the public Mikulski Archive for Space Telescopes (MAST) for the WASP-121 SPOC target-pixel products, selects TESS Sector 7, masks nonzero quality flags, and calculates the median 11 by 11 pixel count map with nearby TESS Input Catalog sources overlaid. The figure contains observed TESS data rather than a simulation and quantifies the image-level contamination context. This example does not extract a light curve.
+
+## Name
+
+Pliny records Lygos as an earlier name for Byzantium in [*Natural History* 4.11](https://en.wikisource.org/wiki/Natural_History_(Rackham,_Jones,_%26_Eichholz)/Book_4). The name's deeper etymology is uncertain. It suits a pipeline that traces light curves back to the image pixels that produced them.
