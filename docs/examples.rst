@@ -1,9 +1,60 @@
 Examples
 ========
 
-Each example lives in ``examples/<name>/``, uses only public data, and writes its figures to
+Examples use public data or explicitly synthetic images and write their figures to
 ``examples/<name>/visuals/``. Run them from the repository root after setting
 ``LYGOS_PATH``.
+
+``roman_strong_lenses``
+-----------------------
+
+The main FFI example uses native SLSim/SkyPy galaxy/lens draws rendered through
+Mejiro, with varied elliptical profiles, sizes, orientations, alignments, and
+AB magnitudes. Its truth table, same-scale noisy/truth gallery, and population
+plots expose the actual brightnesses and sizes. It requires the ``population``
+extra as well as the detector environment. Injection counts are prescribed
+and are not a Roman abundance forecast.
+
+``roman_cutout_strategies.ipynb`` simulates 40 arc-selected lenses among
+field galaxies at the SkyPy density on one 4088 by 4088 detector. It compares
+regular grids of several sizes and overlaps with cutouts centered on galaxies
+above several F129 magnitude limits, then searches the whole detector with a
+grid derived from the lens sizes and models the top candidates. It saves the
+truth, design, per-lens, detection, and candidate tables, a
+design-space figure, and three animations.
+
+``roman_lens_validation.ipynb`` adds a 31-case synthetic benchmark with faint
+injections, different radii and subpixel placements, smooth and blended
+galaxies, a luminous unlensed ring, and a masked bright streak. Its table,
+overview, and animation retain missed cases and the false ring selection.
+Candidate associations and score-ranked fitting budgets avoid treating
+overlapping tiles as independent systems. The results are descriptive of the
+prescribed toy scenes, not observed Roman performance.
+
+Open ``examples/roman_strong_lenses/roman_strong_lenses.ipynb`` for an offline
+detector-to-cutout-to-classification-to-model example. It injects a physical
+SIS lens at a non-overlapping tile-corner intersection and checks recovery of
+its Einstein radius with margin-constrained overlap. The adjacent
+``roman_ffi_tiling.ipynb`` compares seam losses and protected overlap on a
+full 4088 by 4088 Mejiro source-injection field, with matched
+subregions and a cumulative coverage map. The sky stays fixed while rectangular
+cutout windows and their usable interiors are added. It saves an additional tiling
+animation and the complete Mejiro source recipe. The simulation examples
+require the ``simulation`` and ``detector`` extras plus STPSF reference data.
+They use spatial STPSF PSFs and Mejiro's GalSim stage with every supported
+single-exposure effect enabled. Persistence remains unsupported, and the
+source population is prescribed rather than a survey forecast. Select the
+``Lygos Roman (STPSF + GalSim)`` kernel. The adjacent ``local_roman_frame.ipynb`` accepts a local observed or
+simulated Roman FITS image and writes classifications, model images, residuals,
+masks, and fitted parameters. Its required input settings are described in the
+notebook, and it performs no data access when no path is supplied. Install the
+``lenses`` extra for modeling. The annular classifier is illustrative and has
+no established survey completeness or contamination rate. Neither notebook
+ships observed Roman data. Both notebooks save and display a detector/classification/
+model overview and a looping cutout workflow GIF. The frames replay stored
+results, not optimizer iterations. The synthetic notebook writes to
+``LYGOS_LENS_OUTPUT`` or ``visuals/roman_strong_lenses``; the local notebook
+writes to ``LYGOS_LENS_OUTPUT`` or ``data/roman_lenses``.
 
 ``tess_cutout_time_series``
 ---------------------------

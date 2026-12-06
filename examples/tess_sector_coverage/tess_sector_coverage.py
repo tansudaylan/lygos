@@ -4,10 +4,10 @@
 from __future__ import annotations
 
 import argparse
-from datetime import datetime, timezone
 from pathlib import Path
 
 from tdpy.cli import add_plot_arguments
+from tdpy.paths import utc_second_timestamp
 from tdpy.tess import PLANNED_SECTORS, animate_tess_sectors
 from tdpy.verbosity import print
 
@@ -32,7 +32,7 @@ def run_example(
         if animation_sectors is None
         else tuple(int(sector) for sector in animation_sectors)
     )
-    run_stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+    run_stamp = utc_second_timestamp()
     run_tag = run_stamp
     suffix = 2
     while (

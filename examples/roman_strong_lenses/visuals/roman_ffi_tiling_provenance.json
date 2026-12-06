@@ -1,0 +1,1857 @@
+{
+  "source": "SLSim/SkyPy population rendered by Mejiro STPSF/GalSim",
+  "simulator": "Mejiro",
+  "simulation_recipe": {
+    "data_kind": "simulated",
+    "simulator": "Mejiro",
+    "scene_backend": "chalcedon",
+    "psf_model": "STPSF",
+    "psf_oversample": 3,
+    "psf_size": 33,
+    "detector_engine": "GalSim",
+    "detector_effects": [
+      "sky_background",
+      "detector_effects",
+      "poisson_noise",
+      "reciprocity_failure",
+      "dark_noise",
+      "nonlinearity",
+      "ipc",
+      "read_noise"
+    ],
+    "persistence": "not supported for a single exposure by this engine",
+    "detector": 1,
+    "detector_position": [
+      2048,
+      2048
+    ],
+    "exposure_time": 146.0,
+    "seed": 2026,
+    "noise_realizations": 0,
+    "error_model": "Monte Carlo marginal standard deviation; correlations not retained",
+    "pixel_scale": 0.11,
+    "psf_cache_dir": "/Users/tdaylan/Documents/work/git/tansudaylan/lygos/data/cache/roman_psf",
+    "psf_kernel": null,
+    "source_parameters": {},
+    "sources": [
+      {
+        "deflector_only": false,
+        "stamp_size": 117,
+        "column": 90.77367235049009,
+        "row": 1590.5678444629013,
+        "mejiro_model": {
+          "name": "population-lens-0",
+          "backend": "chalcedon",
+          "cosmology": "Planck18",
+          "kwargs_model": {
+            "lens_light_model_list": [
+              "SERSIC_ELLIPSE"
+            ],
+            "lens_model_list": [
+              "SIE",
+              "SHEAR",
+              "CONVERGENCE"
+            ],
+            "source_light_model_list": [
+              "SERSIC_ELLIPSE"
+            ],
+            "point_source_model_list": [],
+            "lens_redshift_list": [
+              0.47098583580725795,
+              0.47098583580725795,
+              0.47098583580725795
+            ],
+            "source_redshift_list": [
+              1.9638870100107721
+            ],
+            "z_source": 1.9638870100107721
+          },
+          "kwargs_params": {
+            "kwargs_lens": [
+              {
+                "theta_E": 0.1885915136844391,
+                "center_x": -0.037880367087248255,
+                "center_y": 0.01993137611868357,
+                "e1": -0.06746110369992489,
+                "e2": 0.18463792400309023
+              },
+              {
+                "gamma1": 0,
+                "gamma2": 0,
+                "ra_0": 0,
+                "dec_0": 0
+              },
+              {
+                "kappa": 0,
+                "ra_0": 0,
+                "dec_0": 0
+              }
+            ],
+            "kwargs_source": [
+              {
+                "magnitude": 27.586637965685462,
+                "R_sersic": 0.1255131393403513,
+                "n_sersic": 1.0,
+                "e1": 0.029351761203138482,
+                "e2": 0.058154668608111276,
+                "center_x": -0.03343473381418677,
+                "center_y": -0.01877203070674363
+              }
+            ],
+            "kwargs_lens_light": [
+              {
+                "magnitude": 20.6007136253091,
+                "R_sersic": 0.20085904074402192,
+                "n_sersic": 4.0,
+                "e1": -0.09696996362435911,
+                "e2": 0.1417445351575617,
+                "center_x": -0.037880367087248255,
+                "center_y": 0.01993137611868357
+              }
+            ],
+            "kwargs_ps": []
+          },
+          "physical_params": {
+            "einstein_radius": 0.1885915136844391,
+            "lens_stellar_mass": 43805245245.929,
+            "lens_velocity_dispersion": 100.43300292423517,
+            "magnification": 4.2514923912948355,
+            "magnitudes": {
+              "lens": {
+                "F129": 20.6007136253091
+              },
+              "source": {
+                "F129": 27.586637965685462
+              },
+              "lensed_source": {
+                "F129": 26.01528445024567
+              }
+            }
+          }
+        }
+      },
+      {
+        "deflector_only": false,
+        "stamp_size": 219,
+        "column": 429.1072205585984,
+        "row": 2035.3854321446001,
+        "mejiro_model": {
+          "name": "population-lens-1",
+          "backend": "chalcedon",
+          "cosmology": "Planck18",
+          "kwargs_model": {
+            "lens_light_model_list": [
+              "SERSIC_ELLIPSE"
+            ],
+            "lens_model_list": [
+              "SIE",
+              "SHEAR",
+              "CONVERGENCE"
+            ],
+            "source_light_model_list": [
+              "SERSIC_ELLIPSE"
+            ],
+            "point_source_model_list": [],
+            "lens_redshift_list": [
+              0.30877414681815274,
+              0.30877414681815274,
+              0.30877414681815274
+            ],
+            "source_redshift_list": [
+              2.916380579512173
+            ],
+            "z_source": 2.916380579512173
+          },
+          "kwargs_params": {
+            "kwargs_lens": [
+              {
+                "theta_E": 0.3980110977480657,
+                "center_x": -0.010164683509290402,
+                "center_y": 0.047991821026593176,
+                "e1": 0.10159333119003755,
+                "e2": -0.023204967845897116
+              },
+              {
+                "gamma1": 0,
+                "gamma2": 0,
+                "ra_0": 0,
+                "dec_0": 0
+              },
+              {
+                "kappa": 0,
+                "ra_0": 0,
+                "dec_0": 0
+              }
+            ],
+            "kwargs_source": [
+              {
+                "magnitude": 27.59790428210316,
+                "R_sersic": 0.12046813613242567,
+                "n_sersic": 1.0,
+                "e1": -0.0736081620269785,
+                "e2": -0.5438848530177797,
+                "center_x": 0.062473982938410826,
+                "center_y": 0.10195908382580737
+              }
+            ],
+            "kwargs_lens_light": [
+              {
+                "magnitude": 18.20148613109071,
+                "R_sersic": 0.5172273926738687,
+                "n_sersic": 4.0,
+                "e1": -0.033615180616564634,
+                "e2": 0.011540938962323851,
+                "center_x": -0.010164683509290402,
+                "center_y": 0.047991821026593176
+              }
+            ],
+            "kwargs_ps": []
+          },
+          "physical_params": {
+            "einstein_radius": 0.3980110977480657,
+            "lens_stellar_mass": 142616827255.12067,
+            "lens_velocity_dispersion": 131.1077762870514,
+            "magnification": 5.875101055906167,
+            "magnitudes": {
+              "lens": {
+                "F129": 18.20148613109071
+              },
+              "source": {
+                "F129": 27.59790428210316
+              },
+              "lensed_source": {
+                "F129": 25.675365929150125
+              }
+            }
+          }
+        }
+      },
+      {
+        "deflector_only": false,
+        "stamp_size": 83,
+        "column": 1838.3287707260677,
+        "row": 2865.8296587315917,
+        "mejiro_model": {
+          "name": "population-lens-2",
+          "backend": "chalcedon",
+          "cosmology": "Planck18",
+          "kwargs_model": {
+            "lens_light_model_list": [
+              "SERSIC_ELLIPSE"
+            ],
+            "lens_model_list": [
+              "SIE",
+              "SHEAR",
+              "CONVERGENCE"
+            ],
+            "source_light_model_list": [
+              "SERSIC_ELLIPSE"
+            ],
+            "point_source_model_list": [],
+            "lens_redshift_list": [
+              0.5971261925301854,
+              0.5971261925301854,
+              0.5971261925301854
+            ],
+            "source_redshift_list": [
+              1.9197555491781948
+            ],
+            "z_source": 1.9197555491781948
+          },
+          "kwargs_params": {
+            "kwargs_lens": [
+              {
+                "theta_E": 0.16393376050115444,
+                "center_x": 0.02623338274932909,
+                "center_y": 0.02971885439460765,
+                "e1": 0.0919005389446921,
+                "e2": -0.06988896829942698
+              },
+              {
+                "gamma1": 0,
+                "gamma2": 0,
+                "ra_0": 0,
+                "dec_0": 0
+              },
+              {
+                "kappa": 0,
+                "ra_0": 0,
+                "dec_0": 0
+              }
+            ],
+            "kwargs_source": [
+              {
+                "magnitude": 27.742752711681952,
+                "R_sersic": 0.06580651901032053,
+                "n_sersic": 1.0,
+                "e1": -0.2169208226624366,
+                "e2": -0.22846400190275853,
+                "center_x": 0.0035671685412437606,
+                "center_y": 0.12560566085297928
+              }
+            ],
+            "kwargs_lens_light": [
+              {
+                "magnitude": 21.22574810011525,
+                "R_sersic": 0.13644852733010235,
+                "n_sersic": 4.0,
+                "e1": 0.030707077284401096,
+                "e2": -0.025349833893731723,
+                "center_x": 0.02623338274932909,
+                "center_y": 0.02971885439460765
+              }
+            ],
+            "kwargs_ps": []
+          },
+          "physical_params": {
+            "einstein_radius": 0.16393376050115444,
+            "lens_stellar_mass": 42453936074.476906,
+            "lens_velocity_dispersion": 100.41467089626677,
+            "magnification": 3.963967515386043,
+            "magnitudes": {
+              "lens": {
+                "F129": 21.22574810011525
+              },
+              "source": {
+                "F129": 27.742752711681952
+              },
+              "lensed_source": {
+                "F129": 26.247427494693255
+              }
+            }
+          }
+        }
+      },
+      {
+        "deflector_only": false,
+        "stamp_size": 223,
+        "column": 1262.3569260555118,
+        "row": 2511.9454996417776,
+        "mejiro_model": {
+          "name": "population-lens-3",
+          "backend": "chalcedon",
+          "cosmology": "Planck18",
+          "kwargs_model": {
+            "lens_light_model_list": [
+              "SERSIC_ELLIPSE"
+            ],
+            "lens_model_list": [
+              "SIE",
+              "SHEAR",
+              "CONVERGENCE"
+            ],
+            "source_light_model_list": [
+              "SERSIC_ELLIPSE"
+            ],
+            "point_source_model_list": [],
+            "lens_redshift_list": [
+              0.36920813796530577,
+              0.36920813796530577,
+              0.36920813796530577
+            ],
+            "source_redshift_list": [
+              1.5326655047926971
+            ],
+            "z_source": 1.5326655047926971
+          },
+          "kwargs_params": {
+            "kwargs_lens": [
+              {
+                "theta_E": 0.12677981199425423,
+                "center_x": 0.0013344018946808368,
+                "center_y": -0.048934412209036784,
+                "e1": -0.36809157239054907,
+                "e2": -0.012545423869203686
+              },
+              {
+                "gamma1": 0,
+                "gamma2": 0,
+                "ra_0": 0,
+                "dec_0": 0
+              },
+              {
+                "kappa": 0,
+                "ra_0": 0,
+                "dec_0": 0
+              }
+            ],
+            "kwargs_source": [
+              {
+                "magnitude": 24.23300930172134,
+                "R_sersic": 0.374767106817297,
+                "n_sersic": 1.0,
+                "e1": 0.04549533763574393,
+                "e2": -0.15867166191455725,
+                "center_x": -0.013472364901252237,
+                "center_y": -0.11855885758822973
+              }
+            ],
+            "kwargs_lens_light": [
+              {
+                "magnitude": 20.67303062245571,
+                "R_sersic": 0.4037754841864966,
+                "n_sersic": 4.0,
+                "e1": -0.28837327739664964,
+                "e2": 0.057284970540436166,
+                "center_x": 0.0013344018946808368,
+                "center_y": -0.048934412209036784
+              }
+            ],
+            "kwargs_ps": []
+          },
+          "physical_params": {
+            "einstein_radius": 0.12677981199425423,
+            "lens_stellar_mass": 14882556256.055592,
+            "lens_velocity_dispersion": 80.89082539748043,
+            "magnification": 1.4504822099715564,
+            "magnitudes": {
+              "lens": {
+                "F129": 20.67303062245571
+              },
+              "source": {
+                "F129": 24.23300930172134
+              },
+              "lensed_source": {
+                "F129": 23.829228285245822
+              }
+            }
+          }
+        }
+      },
+      {
+        "deflector_only": false,
+        "stamp_size": 337,
+        "column": 2271.822883968662,
+        "row": 505.83921408754304,
+        "mejiro_model": {
+          "name": "population-lens-4",
+          "backend": "chalcedon",
+          "cosmology": "Planck18",
+          "kwargs_model": {
+            "lens_light_model_list": [
+              "SERSIC_ELLIPSE"
+            ],
+            "lens_model_list": [
+              "SIE",
+              "SHEAR",
+              "CONVERGENCE"
+            ],
+            "source_light_model_list": [
+              "SERSIC_ELLIPSE"
+            ],
+            "point_source_model_list": [],
+            "lens_redshift_list": [
+              0.8344127153726605,
+              0.8344127153726605,
+              0.8344127153726605
+            ],
+            "source_redshift_list": [
+              2.587003727539563
+            ],
+            "z_source": 2.587003727539563
+          },
+          "kwargs_params": {
+            "kwargs_lens": [
+              {
+                "theta_E": 0.12142584379942105,
+                "center_x": -0.02730073272787137,
+                "center_y": 0.02322684437322054,
+                "e1": -0.42834817314440204,
+                "e2": 0.3672053842961707
+              },
+              {
+                "gamma1": 0,
+                "gamma2": 0,
+                "ra_0": 0,
+                "dec_0": 0
+              },
+              {
+                "kappa": 0,
+                "ra_0": 0,
+                "dec_0": 0
+              }
+            ],
+            "kwargs_source": [
+              {
+                "magnitude": 27.185588672899694,
+                "R_sersic": 0.10214873922472596,
+                "n_sersic": 1.0,
+                "e1": 0.391371775244791,
+                "e2": 0.0743219586406291,
+                "center_x": -0.06276756492489437,
+                "center_y": 0.02727013060953582
+              }
+            ],
+            "kwargs_lens_light": [
+              {
+                "magnitude": 21.723698055456897,
+                "R_sersic": 0.48798201599280766,
+                "n_sersic": 4.0,
+                "e1": -0.28386226239241996,
+                "e2": 0.4435006804451045,
+                "center_x": -0.02730073272787137,
+                "center_y": 0.02322684437322054
+              }
+            ],
+            "kwargs_ps": []
+          },
+          "physical_params": {
+            "einstein_radius": 0.12142584379942105,
+            "lens_stellar_mass": 30811774344.498314,
+            "lens_velocity_dispersion": 90.71136639281649,
+            "magnification": 2.6691756642499542,
+            "magnitudes": {
+              "lens": {
+                "F129": 21.723698055456897
+              },
+              "source": {
+                "F129": 27.185588672899694
+              },
+              "lensed_source": {
+                "F129": 26.119645781420843
+              }
+            }
+          }
+        }
+      },
+      {
+        "deflector_only": false,
+        "stamp_size": 305,
+        "column": 186.80472651226927,
+        "row": 1598.4024702701747,
+        "mejiro_model": {
+          "name": "population-lens-5",
+          "backend": "chalcedon",
+          "cosmology": "Planck18",
+          "kwargs_model": {
+            "lens_light_model_list": [
+              "SERSIC_ELLIPSE"
+            ],
+            "lens_model_list": [
+              "SIE",
+              "SHEAR",
+              "CONVERGENCE"
+            ],
+            "source_light_model_list": [
+              "SERSIC_ELLIPSE"
+            ],
+            "point_source_model_list": [],
+            "lens_redshift_list": [
+              0.3070284270975416,
+              0.3070284270975416,
+              0.3070284270975416
+            ],
+            "source_redshift_list": [
+              2.5012858448101496
+            ],
+            "z_source": 2.5012858448101496
+          },
+          "kwargs_params": {
+            "kwargs_lens": [
+              {
+                "theta_E": 0.2305004368062158,
+                "center_x": -0.04051074382361668,
+                "center_y": 0.008613140234686912,
+                "e1": -0.4982993046701314,
+                "e2": -0.09474021731591714
+              },
+              {
+                "gamma1": 0,
+                "gamma2": 0,
+                "ra_0": 0,
+                "dec_0": 0
+              },
+              {
+                "kappa": 0,
+                "ra_0": 0,
+                "dec_0": 0
+              }
+            ],
+            "kwargs_source": [
+              {
+                "magnitude": 24.26618323820413,
+                "R_sersic": 0.306800340054329,
+                "n_sersic": 1.0,
+                "e1": -0.540608306214931,
+                "e2": 0.23418535923688974,
+                "center_x": -0.16759744207556088,
+                "center_y": 0.08136395561051535
+              }
+            ],
+            "kwargs_lens_light": [
+              {
+                "magnitude": 19.21203519657169,
+                "R_sersic": 0.41577638054016575,
+                "n_sersic": 4.0,
+                "e1": -0.5571458192409722,
+                "e2": -0.08034697339320815,
+                "center_x": -0.04051074382361668,
+                "center_y": 0.008613140234686912
+              }
+            ],
+            "kwargs_ps": []
+          },
+          "physical_params": {
+            "einstein_radius": 0.2305004368062158,
+            "lens_stellar_mass": 48690712811.8251,
+            "lens_velocity_dispersion": 100.64548096738051,
+            "magnification": 1.9060611541198862,
+            "magnitudes": {
+              "lens": {
+                "F129": 19.21203519657169
+              },
+              "source": {
+                "F129": 24.26618323820413
+              },
+              "lensed_source": {
+                "F129": 23.56584116209848
+              }
+            }
+          }
+        }
+      },
+      {
+        "deflector_only": true,
+        "stamp_size": 169,
+        "column": 3598.3896705585503,
+        "row": 198.3120346170466,
+        "mejiro_model": {
+          "name": "population-galaxy-0",
+          "backend": "chalcedon",
+          "cosmology": "Planck18",
+          "kwargs_model": {
+            "lens_model_list": [
+              "SIS"
+            ],
+            "lens_light_model_list": [
+              "SERSIC_ELLIPSE"
+            ],
+            "source_light_model_list": [
+              "GAUSSIAN"
+            ],
+            "lens_redshift_list": [
+              0.20847006877136873
+            ],
+            "source_redshift_list": [
+              1.2084700687713688
+            ],
+            "z_source": 1.2084700687713688
+          },
+          "kwargs_params": {
+            "kwargs_lens": [
+              {
+                "theta_E": 0.0
+              }
+            ],
+            "kwargs_lens_light": [
+              {
+                "magnitude": 23.083945983484654,
+                "R_sersic": 0.20777808361611155,
+                "n_sersic": 4.0,
+                "e1": 0.312776164597132,
+                "e2": -0.46184370726648594,
+                "center_x": 0.007555357032257132,
+                "center_y": 0.011494155984261855
+              }
+            ],
+            "kwargs_source": [
+              {
+                "amp": 0.0,
+                "sigma": 0.1
+              }
+            ],
+            "kwargs_ps": []
+          },
+          "physical_params": {
+            "magnitudes": {
+              "lens": {
+                "F129": 23.083945983484654
+              },
+              "source": {
+                "F129": 99.0
+              }
+            }
+          }
+        }
+      },
+      {
+        "deflector_only": true,
+        "stamp_size": 129,
+        "column": 3869.653832193978,
+        "row": 3013.778781308585,
+        "mejiro_model": {
+          "name": "population-galaxy-1",
+          "backend": "chalcedon",
+          "cosmology": "Planck18",
+          "kwargs_model": {
+            "lens_model_list": [
+              "SIS"
+            ],
+            "lens_light_model_list": [
+              "SERSIC_ELLIPSE"
+            ],
+            "source_light_model_list": [
+              "GAUSSIAN"
+            ],
+            "lens_redshift_list": [
+              1.4365515385923335
+            ],
+            "source_redshift_list": [
+              2.4365515385923335
+            ],
+            "z_source": 2.4365515385923335
+          },
+          "kwargs_params": {
+            "kwargs_lens": [
+              {
+                "theta_E": 0.0
+              }
+            ],
+            "kwargs_lens_light": [
+              {
+                "magnitude": 23.254037592614466,
+                "R_sersic": 0.2459698016146231,
+                "n_sersic": 4.0,
+                "e1": -0.021541385362621564,
+                "e2": 0.09355389576984986,
+                "center_x": -0.04768696523527909,
+                "center_y": -0.01675444821830184
+              }
+            ],
+            "kwargs_source": [
+              {
+                "amp": 0.0,
+                "sigma": 0.1
+              }
+            ],
+            "kwargs_ps": []
+          },
+          "physical_params": {
+            "magnitudes": {
+              "lens": {
+                "F129": 23.254037592614466
+              },
+              "source": {
+                "F129": 99.0
+              }
+            }
+          }
+        }
+      },
+      {
+        "deflector_only": true,
+        "stamp_size": 295,
+        "column": 2890.9921552297433,
+        "row": 844.4413526173165,
+        "mejiro_model": {
+          "name": "population-galaxy-2",
+          "backend": "chalcedon",
+          "cosmology": "Planck18",
+          "kwargs_model": {
+            "lens_model_list": [
+              "SIS"
+            ],
+            "lens_light_model_list": [
+              "SERSIC_ELLIPSE"
+            ],
+            "source_light_model_list": [
+              "GAUSSIAN"
+            ],
+            "lens_redshift_list": [
+              1.3738916060367825
+            ],
+            "source_redshift_list": [
+              2.3738916060367825
+            ],
+            "z_source": 2.3738916060367825
+          },
+          "kwargs_params": {
+            "kwargs_lens": [
+              {
+                "theta_E": 0.0
+              }
+            ],
+            "kwargs_lens_light": [
+              {
+                "magnitude": 22.40397766165171,
+                "R_sersic": 0.5668311645330387,
+                "n_sersic": 4.0,
+                "e1": -0.19258444101673214,
+                "e2": -0.20485628712393436,
+                "center_x": 0.03380360104873592,
+                "center_y": 0.040932721055745934
+              }
+            ],
+            "kwargs_source": [
+              {
+                "amp": 0.0,
+                "sigma": 0.1
+              }
+            ],
+            "kwargs_ps": []
+          },
+          "physical_params": {
+            "magnitudes": {
+              "lens": {
+                "F129": 22.40397766165171
+              },
+              "source": {
+                "F129": 99.0
+              }
+            }
+          }
+        }
+      },
+      {
+        "deflector_only": true,
+        "stamp_size": 239,
+        "column": 2378.7249932554446,
+        "row": 2875.8279331700132,
+        "mejiro_model": {
+          "name": "population-galaxy-3",
+          "backend": "chalcedon",
+          "cosmology": "Planck18",
+          "kwargs_model": {
+            "lens_model_list": [
+              "SIS"
+            ],
+            "lens_light_model_list": [
+              "SERSIC_ELLIPSE"
+            ],
+            "source_light_model_list": [
+              "GAUSSIAN"
+            ],
+            "lens_redshift_list": [
+              0.904985397276949
+            ],
+            "source_redshift_list": [
+              1.904985397276949
+            ],
+            "z_source": 1.904985397276949
+          },
+          "kwargs_params": {
+            "kwargs_lens": [
+              {
+                "theta_E": 0.0
+              }
+            ],
+            "kwargs_lens_light": [
+              {
+                "magnitude": 22.68482912590731,
+                "R_sersic": 0.46864856631858715,
+                "n_sersic": 4.0,
+                "e1": -0.21204022736161976,
+                "e2": 0.0771208342099368,
+                "center_x": -0.022813894456306504,
+                "center_y": 0.005157476740268497
+              }
+            ],
+            "kwargs_source": [
+              {
+                "amp": 0.0,
+                "sigma": 0.1
+              }
+            ],
+            "kwargs_ps": []
+          },
+          "physical_params": {
+            "magnitudes": {
+              "lens": {
+                "F129": 22.68482912590731
+              },
+              "source": {
+                "F129": 99.0
+              }
+            }
+          }
+        }
+      },
+      {
+        "deflector_only": true,
+        "stamp_size": 131,
+        "column": 3661.4037776276164,
+        "row": 228.87992933990918,
+        "mejiro_model": {
+          "name": "population-galaxy-4",
+          "backend": "chalcedon",
+          "cosmology": "Planck18",
+          "kwargs_model": {
+            "lens_model_list": [
+              "SIS"
+            ],
+            "lens_light_model_list": [
+              "SERSIC_ELLIPSE"
+            ],
+            "source_light_model_list": [
+              "GAUSSIAN"
+            ],
+            "lens_redshift_list": [
+              0.3110849963674456
+            ],
+            "source_redshift_list": [
+              1.3110849963674456
+            ],
+            "z_source": 1.3110849963674456
+          },
+          "kwargs_params": {
+            "kwargs_lens": [
+              {
+                "theta_E": 0.0
+              }
+            ],
+            "kwargs_lens_light": [
+              {
+                "magnitude": 23.409621528368024,
+                "R_sersic": 0.27534915891495626,
+                "n_sersic": 4.0,
+                "e1": -0.0012559958640763382,
+                "e2": 0.004687461921718573,
+                "center_x": -0.00026889721243555963,
+                "center_y": -0.002404245809202159
+              }
+            ],
+            "kwargs_source": [
+              {
+                "amp": 0.0,
+                "sigma": 0.1
+              }
+            ],
+            "kwargs_ps": []
+          },
+          "physical_params": {
+            "magnitudes": {
+              "lens": {
+                "F129": 23.409621528368024
+              },
+              "source": {
+                "F129": 99.0
+              }
+            }
+          }
+        }
+      },
+      {
+        "deflector_only": true,
+        "stamp_size": 181,
+        "column": 488.73195801627656,
+        "row": 3878.1079252076706,
+        "mejiro_model": {
+          "name": "population-galaxy-5",
+          "backend": "chalcedon",
+          "cosmology": "Planck18",
+          "kwargs_model": {
+            "lens_model_list": [
+              "SIS"
+            ],
+            "lens_light_model_list": [
+              "SERSIC_ELLIPSE"
+            ],
+            "source_light_model_list": [
+              "GAUSSIAN"
+            ],
+            "lens_redshift_list": [
+              1.2212277198785109
+            ],
+            "source_redshift_list": [
+              2.221227719878511
+            ],
+            "z_source": 2.221227719878511
+          },
+          "kwargs_params": {
+            "kwargs_lens": [
+              {
+                "theta_E": 0.0
+              }
+            ],
+            "kwargs_lens_light": [
+              {
+                "magnitude": 23.59330582798269,
+                "R_sersic": 0.3370084500787587,
+                "n_sersic": 4.0,
+                "e1": -0.22720037616319264,
+                "e2": -0.04383323740890488,
+                "center_x": 0.024860299736468625,
+                "center_y": -0.042666876964517174
+              }
+            ],
+            "kwargs_source": [
+              {
+                "amp": 0.0,
+                "sigma": 0.1
+              }
+            ],
+            "kwargs_ps": []
+          },
+          "physical_params": {
+            "magnitudes": {
+              "lens": {
+                "F129": 23.59330582798269
+              },
+              "source": {
+                "F129": 99.0
+              }
+            }
+          }
+        }
+      },
+      {
+        "deflector_only": true,
+        "stamp_size": 143,
+        "column": 3211.0154246903026,
+        "row": 1486.9617780971746,
+        "mejiro_model": {
+          "name": "population-galaxy-6",
+          "backend": "chalcedon",
+          "cosmology": "Planck18",
+          "kwargs_model": {
+            "lens_model_list": [
+              "SIS"
+            ],
+            "lens_light_model_list": [
+              "SERSIC_ELLIPSE"
+            ],
+            "source_light_model_list": [
+              "GAUSSIAN"
+            ],
+            "lens_redshift_list": [
+              1.1557820871640883
+            ],
+            "source_redshift_list": [
+              2.1557820871640883
+            ],
+            "z_source": 2.1557820871640883
+          },
+          "kwargs_params": {
+            "kwargs_lens": [
+              {
+                "theta_E": 0.0
+              }
+            ],
+            "kwargs_lens_light": [
+              {
+                "magnitude": 24.747431797911652,
+                "R_sersic": 0.23406501761640475,
+                "n_sersic": 4.0,
+                "e1": 0.07989471600174024,
+                "e2": -0.2791624447558548,
+                "center_x": 0.03358903492833855,
+                "center_y": 0.018830775361223167
+              }
+            ],
+            "kwargs_source": [
+              {
+                "amp": 0.0,
+                "sigma": 0.1
+              }
+            ],
+            "kwargs_ps": []
+          },
+          "physical_params": {
+            "magnitudes": {
+              "lens": {
+                "F129": 24.747431797911652
+              },
+              "source": {
+                "F129": 99.0
+              }
+            }
+          }
+        }
+      },
+      {
+        "deflector_only": true,
+        "stamp_size": 117,
+        "column": 594.7923786413468,
+        "row": 2626.570611927491,
+        "mejiro_model": {
+          "name": "population-galaxy-7",
+          "backend": "chalcedon",
+          "cosmology": "Planck18",
+          "kwargs_model": {
+            "lens_model_list": [
+              "SIS"
+            ],
+            "lens_light_model_list": [
+              "SERSIC_ELLIPSE"
+            ],
+            "source_light_model_list": [
+              "GAUSSIAN"
+            ],
+            "lens_redshift_list": [
+              0.6760062667307359
+            ],
+            "source_redshift_list": [
+              1.6760062667307358
+            ],
+            "z_source": 1.6760062667307358
+          },
+          "kwargs_params": {
+            "kwargs_lens": [
+              {
+                "theta_E": 0.0
+              }
+            ],
+            "kwargs_lens_light": [
+              {
+                "magnitude": 23.355449809895354,
+                "R_sersic": 0.16076444082853503,
+                "n_sersic": 4.0,
+                "e1": 0.11559222466792182,
+                "e2": 0.3600259416864802,
+                "center_x": 0.026096921980450986,
+                "center_y": 0.0364264942286633
+              }
+            ],
+            "kwargs_source": [
+              {
+                "amp": 0.0,
+                "sigma": 0.1
+              }
+            ],
+            "kwargs_ps": []
+          },
+          "physical_params": {
+            "magnitudes": {
+              "lens": {
+                "F129": 23.355449809895354
+              },
+              "source": {
+                "F129": 99.0
+              }
+            }
+          }
+        }
+      },
+      {
+        "deflector_only": true,
+        "stamp_size": 123,
+        "column": 3716.094065925038,
+        "row": 890.0124446280249,
+        "mejiro_model": {
+          "name": "population-galaxy-8",
+          "backend": "chalcedon",
+          "cosmology": "Planck18",
+          "kwargs_model": {
+            "lens_model_list": [
+              "SIS"
+            ],
+            "lens_light_model_list": [
+              "SERSIC_ELLIPSE"
+            ],
+            "source_light_model_list": [
+              "GAUSSIAN"
+            ],
+            "lens_redshift_list": [
+              1.1074683133721526
+            ],
+            "source_redshift_list": [
+              2.1074683133721526
+            ],
+            "z_source": 2.1074683133721526
+          },
+          "kwargs_params": {
+            "kwargs_lens": [
+              {
+                "theta_E": 0.0
+              }
+            ],
+            "kwargs_lens_light": [
+              {
+                "magnitude": 23.062406083217407,
+                "R_sersic": 0.22989734868346876,
+                "n_sersic": 4.0,
+                "e1": -0.09684152865482287,
+                "e2": 0.039857248774440274,
+                "center_x": 0.021633070400585003,
+                "center_y": 0.02486077747422573
+              }
+            ],
+            "kwargs_source": [
+              {
+                "amp": 0.0,
+                "sigma": 0.1
+              }
+            ],
+            "kwargs_ps": []
+          },
+          "physical_params": {
+            "magnitudes": {
+              "lens": {
+                "F129": 23.062406083217407
+              },
+              "source": {
+                "F129": 99.0
+              }
+            }
+          }
+        }
+      },
+      {
+        "deflector_only": true,
+        "stamp_size": 187,
+        "column": 2928.8666605796693,
+        "row": 812.9410949255853,
+        "mejiro_model": {
+          "name": "population-galaxy-9",
+          "backend": "chalcedon",
+          "cosmology": "Planck18",
+          "kwargs_model": {
+            "lens_model_list": [
+              "SIS"
+            ],
+            "lens_light_model_list": [
+              "SERSIC_ELLIPSE"
+            ],
+            "source_light_model_list": [
+              "GAUSSIAN"
+            ],
+            "lens_redshift_list": [
+              0.7264732351461997
+            ],
+            "source_redshift_list": [
+              1.7264732351461998
+            ],
+            "z_source": 1.7264732351461998
+          },
+          "kwargs_params": {
+            "kwargs_lens": [
+              {
+                "theta_E": 0.0
+              }
+            ],
+            "kwargs_lens_light": [
+              {
+                "magnitude": 23.54258430203071,
+                "R_sersic": 0.2674846601399644,
+                "n_sersic": 4.0,
+                "e1": 0.007739826279591595,
+                "e2": -0.4598300905949028,
+                "center_x": -0.01035527799242165,
+                "center_y": -0.0437897503121749
+              }
+            ],
+            "kwargs_source": [
+              {
+                "amp": 0.0,
+                "sigma": 0.1
+              }
+            ],
+            "kwargs_ps": []
+          },
+          "physical_params": {
+            "magnitudes": {
+              "lens": {
+                "F129": 23.54258430203071
+              },
+              "source": {
+                "F129": 99.0
+              }
+            }
+          }
+        }
+      },
+      {
+        "deflector_only": true,
+        "stamp_size": 165,
+        "column": 2920.7096281575073,
+        "row": 630.9501621400891,
+        "mejiro_model": {
+          "name": "population-galaxy-10",
+          "backend": "chalcedon",
+          "cosmology": "Planck18",
+          "kwargs_model": {
+            "lens_model_list": [
+              "SIS"
+            ],
+            "lens_light_model_list": [
+              "SERSIC_ELLIPSE"
+            ],
+            "source_light_model_list": [
+              "GAUSSIAN"
+            ],
+            "lens_redshift_list": [
+              0.9157339228107716
+            ],
+            "source_redshift_list": [
+              1.9157339228107717
+            ],
+            "z_source": 1.9157339228107717
+          },
+          "kwargs_params": {
+            "kwargs_lens": [
+              {
+                "theta_E": 0.0
+              }
+            ],
+            "kwargs_lens_light": [
+              {
+                "magnitude": 22.162482886898506,
+                "R_sersic": 0.3150659335125654,
+                "n_sersic": 4.0,
+                "e1": -0.1635981164123344,
+                "e2": -0.051315445115112504,
+                "center_x": 0.01939269373174421,
+                "center_y": 0.004871196157743968
+              }
+            ],
+            "kwargs_source": [
+              {
+                "amp": 0.0,
+                "sigma": 0.1
+              }
+            ],
+            "kwargs_ps": []
+          },
+          "physical_params": {
+            "magnitudes": {
+              "lens": {
+                "F129": 22.162482886898506
+              },
+              "source": {
+                "F129": 99.0
+              }
+            }
+          }
+        }
+      },
+      {
+        "deflector_only": true,
+        "stamp_size": 65,
+        "column": 4019.2848729224525,
+        "row": 229.42811518067427,
+        "mejiro_model": {
+          "name": "population-galaxy-11",
+          "backend": "chalcedon",
+          "cosmology": "Planck18",
+          "kwargs_model": {
+            "lens_model_list": [
+              "SIS"
+            ],
+            "lens_light_model_list": [
+              "SERSIC_ELLIPSE"
+            ],
+            "source_light_model_list": [
+              "GAUSSIAN"
+            ],
+            "lens_redshift_list": [
+              1.3962134735356382
+            ],
+            "source_redshift_list": [
+              2.396213473535638
+            ],
+            "z_source": 2.396213473535638
+          },
+          "kwargs_params": {
+            "kwargs_lens": [
+              {
+                "theta_E": 0.0
+              }
+            ],
+            "kwargs_lens_light": [
+              {
+                "magnitude": 24.947750226154085,
+                "R_sersic": 0.0818550956809632,
+                "n_sersic": 4.0,
+                "e1": 0.03416339148831788,
+                "e2": -0.07428685905910495,
+                "center_x": 0.011095962902863275,
+                "center_y": -0.052392347562654804
+              }
+            ],
+            "kwargs_source": [
+              {
+                "amp": 0.0,
+                "sigma": 0.1
+              }
+            ],
+            "kwargs_ps": []
+          },
+          "physical_params": {
+            "magnitudes": {
+              "lens": {
+                "F129": 24.947750226154085
+              },
+              "source": {
+                "F129": 99.0
+              }
+            }
+          }
+        }
+      },
+      {
+        "deflector_only": true,
+        "stamp_size": 65,
+        "column": 1470.6459675246404,
+        "row": 2611.1167269327543,
+        "mejiro_model": {
+          "name": "population-galaxy-12",
+          "backend": "chalcedon",
+          "cosmology": "Planck18",
+          "kwargs_model": {
+            "lens_model_list": [
+              "SIS"
+            ],
+            "lens_light_model_list": [
+              "SERSIC_ELLIPSE"
+            ],
+            "source_light_model_list": [
+              "GAUSSIAN"
+            ],
+            "lens_redshift_list": [
+              0.6457081038243634
+            ],
+            "source_redshift_list": [
+              1.6457081038243633
+            ],
+            "z_source": 1.6457081038243633
+          },
+          "kwargs_params": {
+            "kwargs_lens": [
+              {
+                "theta_E": 0.0
+              }
+            ],
+            "kwargs_lens_light": [
+              {
+                "magnitude": 24.601880293292695,
+                "R_sersic": 0.06233852369338629,
+                "n_sersic": 4.0,
+                "e1": 0.003496468335157758,
+                "e2": -0.034231023942217734,
+                "center_x": 0.01722964876021286,
+                "center_y": -0.014550494616836588
+              }
+            ],
+            "kwargs_source": [
+              {
+                "amp": 0.0,
+                "sigma": 0.1
+              }
+            ],
+            "kwargs_ps": []
+          },
+          "physical_params": {
+            "magnitudes": {
+              "lens": {
+                "F129": 24.601880293292695
+              },
+              "source": {
+                "F129": 99.0
+              }
+            }
+          }
+        }
+      },
+      {
+        "deflector_only": true,
+        "stamp_size": 159,
+        "column": 2519.5018559481305,
+        "row": 750.1680478594333,
+        "mejiro_model": {
+          "name": "population-galaxy-13",
+          "backend": "chalcedon",
+          "cosmology": "Planck18",
+          "kwargs_model": {
+            "lens_model_list": [
+              "SIS"
+            ],
+            "lens_light_model_list": [
+              "SERSIC_ELLIPSE"
+            ],
+            "source_light_model_list": [
+              "GAUSSIAN"
+            ],
+            "lens_redshift_list": [
+              1.034675234417215
+            ],
+            "source_redshift_list": [
+              2.034675234417215
+            ],
+            "z_source": 2.034675234417215
+          },
+          "kwargs_params": {
+            "kwargs_lens": [
+              {
+                "theta_E": 0.0
+              }
+            ],
+            "kwargs_lens_light": [
+              {
+                "magnitude": 24.336111099264826,
+                "R_sersic": 0.2305124679561143,
+                "n_sersic": 4.0,
+                "e1": -0.17619785256947848,
+                "e2": -0.3817650010097595,
+                "center_x": -0.013918290281298725,
+                "center_y": -0.0029733749377952308
+              }
+            ],
+            "kwargs_source": [
+              {
+                "amp": 0.0,
+                "sigma": 0.1
+              }
+            ],
+            "kwargs_ps": []
+          },
+          "physical_params": {
+            "magnitudes": {
+              "lens": {
+                "F129": 24.336111099264826
+              },
+              "source": {
+                "F129": 99.0
+              }
+            }
+          }
+        }
+      },
+      {
+        "deflector_only": true,
+        "stamp_size": 95,
+        "column": 444.6531461485905,
+        "row": 1259.634751173864,
+        "mejiro_model": {
+          "name": "population-galaxy-14",
+          "backend": "chalcedon",
+          "cosmology": "Planck18",
+          "kwargs_model": {
+            "lens_model_list": [
+              "SIS"
+            ],
+            "lens_light_model_list": [
+              "SERSIC_ELLIPSE"
+            ],
+            "source_light_model_list": [
+              "GAUSSIAN"
+            ],
+            "lens_redshift_list": [
+              1.056533063735787
+            ],
+            "source_redshift_list": [
+              2.0565330637357873
+            ],
+            "z_source": 2.0565330637357873
+          },
+          "kwargs_params": {
+            "kwargs_lens": [
+              {
+                "theta_E": 0.0
+              }
+            ],
+            "kwargs_lens_light": [
+              {
+                "magnitude": 24.24233648816677,
+                "R_sersic": 0.15124971206991839,
+                "n_sersic": 4.0,
+                "e1": -0.14970952294182022,
+                "e2": 0.036435948768835505,
+                "center_x": 0.0148243408960289,
+                "center_y": 0.03860495881838015
+              }
+            ],
+            "kwargs_source": [
+              {
+                "amp": 0.0,
+                "sigma": 0.1
+              }
+            ],
+            "kwargs_ps": []
+          },
+          "physical_params": {
+            "magnitudes": {
+              "lens": {
+                "F129": 24.24233648816677
+              },
+              "source": {
+                "F129": 99.0
+              }
+            }
+          }
+        }
+      },
+      {
+        "deflector_only": true,
+        "stamp_size": 65,
+        "column": 918.4442492593605,
+        "row": 2996.945027821132,
+        "mejiro_model": {
+          "name": "population-galaxy-15",
+          "backend": "chalcedon",
+          "cosmology": "Planck18",
+          "kwargs_model": {
+            "lens_model_list": [
+              "SIS"
+            ],
+            "lens_light_model_list": [
+              "SERSIC_ELLIPSE"
+            ],
+            "source_light_model_list": [
+              "GAUSSIAN"
+            ],
+            "lens_redshift_list": [
+              0.6300728678349585
+            ],
+            "source_redshift_list": [
+              1.6300728678349585
+            ],
+            "z_source": 1.6300728678349585
+          },
+          "kwargs_params": {
+            "kwargs_lens": [
+              {
+                "theta_E": 0.0
+              }
+            ],
+            "kwargs_lens_light": [
+              {
+                "magnitude": 22.834434686413402,
+                "R_sersic": 0.07683763470032612,
+                "n_sersic": 4.0,
+                "e1": -0.03792214463033452,
+                "e2": 0.03802944891577332,
+                "center_x": -0.04205951386098939,
+                "center_y": 0.002644038453056795
+              }
+            ],
+            "kwargs_source": [
+              {
+                "amp": 0.0,
+                "sigma": 0.1
+              }
+            ],
+            "kwargs_ps": []
+          },
+          "physical_params": {
+            "magnitudes": {
+              "lens": {
+                "F129": 22.834434686413402
+              },
+              "source": {
+                "F129": 99.0
+              }
+            }
+          }
+        }
+      },
+      {
+        "deflector_only": true,
+        "stamp_size": 173,
+        "column": 1420.8848695371703,
+        "row": 2761.5698256732862,
+        "mejiro_model": {
+          "name": "population-galaxy-16",
+          "backend": "chalcedon",
+          "cosmology": "Planck18",
+          "kwargs_model": {
+            "lens_model_list": [
+              "SIS"
+            ],
+            "lens_light_model_list": [
+              "SERSIC_ELLIPSE"
+            ],
+            "source_light_model_list": [
+              "GAUSSIAN"
+            ],
+            "lens_redshift_list": [
+              0.7538259260399215
+            ],
+            "source_redshift_list": [
+              1.7538259260399216
+            ],
+            "z_source": 1.7538259260399216
+          },
+          "kwargs_params": {
+            "kwargs_lens": [
+              {
+                "theta_E": 0.0
+              }
+            ],
+            "kwargs_lens_light": [
+              {
+                "magnitude": 20.684647707812207,
+                "R_sersic": 0.3712021209265719,
+                "n_sersic": 4.0,
+                "e1": 0.035908899121636736,
+                "e2": 0.06586727116592372,
+                "center_x": -0.04452033566494504,
+                "center_y": 0.03437309857257638
+              }
+            ],
+            "kwargs_source": [
+              {
+                "amp": 0.0,
+                "sigma": 0.1
+              }
+            ],
+            "kwargs_ps": []
+          },
+          "physical_params": {
+            "magnitudes": {
+              "lens": {
+                "F129": 20.684647707812207
+              },
+              "source": {
+                "F129": 99.0
+              }
+            }
+          }
+        }
+      },
+      {
+        "deflector_only": true,
+        "stamp_size": 159,
+        "column": 3901.332689149556,
+        "row": 2797.9965552756885,
+        "mejiro_model": {
+          "name": "population-galaxy-17",
+          "backend": "chalcedon",
+          "cosmology": "Planck18",
+          "kwargs_model": {
+            "lens_model_list": [
+              "SIS"
+            ],
+            "lens_light_model_list": [
+              "SERSIC_ELLIPSE"
+            ],
+            "source_light_model_list": [
+              "GAUSSIAN"
+            ],
+            "lens_redshift_list": [
+              1.1373929513726813
+            ],
+            "source_redshift_list": [
+              2.1373929513726813
+            ],
+            "z_source": 2.1373929513726813
+          },
+          "kwargs_params": {
+            "kwargs_lens": [
+              {
+                "theta_E": 0.0
+              }
+            ],
+            "kwargs_lens_light": [
+              {
+                "magnitude": 24.877820080150727,
+                "R_sersic": 0.3135323461310922,
+                "n_sersic": 4.0,
+                "e1": 0.11483966841784542,
+                "e2": 0.08758022253688345,
+                "center_x": 0.010997202690714455,
+                "center_y": 0.04598543904929895
+              }
+            ],
+            "kwargs_source": [
+              {
+                "amp": 0.0,
+                "sigma": 0.1
+              }
+            ],
+            "kwargs_ps": []
+          },
+          "physical_params": {
+            "magnitudes": {
+              "lens": {
+                "F129": 24.877820080150727
+              },
+              "source": {
+                "F129": 99.0
+              }
+            }
+          }
+        }
+      }
+    ],
+    "field_origin": [
+      0,
+      0
+    ],
+    "science_to_detector_offset": [
+      4,
+      4
+    ],
+    "stamp_size": 65,
+    "detector_stage": "applied once to the assembled exposure",
+    "effect_standard_deviation_DN": {
+      "sky_background": 2.842170943040401e-14,
+      "poisson_noise": 8.063523638772525,
+      "reciprocity_failure": 0.05005529688550154,
+      "dark_noise": 1.4794354398096352,
+      "nonlinearity": 0.019075097735157382,
+      "ipc": 0.5674371738200034,
+      "read_noise": 8.500205443446236
+    }
+  },
+  "population": {
+    "generator": "SLSim/SkyPy rendered by Mejiro",
+    "seed": 2026,
+    "band": "F129",
+    "parent_area_deg2": 0.005,
+    "skypy_configuration": "/Users/tdaylan/Documents/work/git/astromusers/mejiro/mejiro/data/skypy/roman_dev/roman_dev_sca01.yml",
+    "skypy_sha256": "faf10e8a336413d49208e54c28629fa65592a2659c4c70c931ecf035e77122cd",
+    "attempts": 256,
+    "external_los": "explicitly omitted",
+    "stamp_extent": "99 percent analytic Sersic light radius plus Einstein radius and 33-pixel PSF padding",
+    "selection": "conditional lenses; intrinsic magnitude/redshift cuts in draw_roman_population",
+    "normalization": "Injection counts are prescribed, not a Roman lens yield forecast"
+  },
+  "galsim_version": "2.7.2",
+  "stpsf_version": "2.1.0",
+  "stpsf_path": "/Users/tdaylan/.cache/stpsf-data",
+  "data_kind": "simulated",
+  "detector_shape": [
+    4088,
+    4088
+  ],
+  "cutout_size_pixels": 65,
+  "margin_pixels": 16,
+  "tile_count": 15129,
+  "focus_pixel": [
+    90.77367235049009,
+    1590.5678444629013
+  ],
+  "animation_style": "fixed_sky_cumulative_windows",
+  "frame_window_counts": [
+    4,
+    7,
+    10,
+    14,
+    17,
+    21,
+    24,
+    27,
+    30,
+    34,
+    37,
+    40,
+    44,
+    47,
+    50,
+    54,
+    57,
+    60
+  ],
+  "frame_covered_pixels": [
+    917,
+    2335,
+    5569,
+    9265,
+    12532,
+    16228,
+    18868,
+    22102,
+    24742,
+    29065,
+    31705,
+    34939,
+    38635,
+    41902,
+    43794,
+    46280,
+    46280,
+    46280
+  ],
+  "eligible_pixels": 46280,
+  "meaning": "Model-based galaxy draws with no flux boost; injection counts are not a Roman lens yield"
+}

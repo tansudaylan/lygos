@@ -25,13 +25,21 @@ import astroquery
 
 import astropy
 import astropy.wcs
+from astropy import units as u
 
 import miletos
 
 import tdpy
 from pcat import plot_population_grid
 from pcat.fixed import sample_posterior
+from tdpy.numerics import find_nearest_index, gaussian_from_squared_distance, quadrature_pair, separable_gaussian_peak
+from tdpy.paths import local_second_timestamp
+from tdpy.statistics import finite_pair_mask, normalize_by_sum, scalar_percentiles, sum_of_products, sum_squared_residuals_over_variance, weighted_mean
 from tdpy.util import summgene
+from tdpy.astro import days_per_julian_year
+
+from tdpy.astro import tess_bjd_reference
+
 from lygos.paths import get_data_path, get_repository_path, get_visuals_path
 
 from pergamon import catalogs as population_catalogs
@@ -44,19 +52,40 @@ def identify_tpf_sectors(selected_sectors, available_tpf_sectors):
     return tdpy.retr_boolsubb(selected_sectors, available_tpf_sectors)
 
 
-def _build_tess_past_flags(number_pointings, tess_sectors, current_sector):
-    """Return a TESS-past mask padded for pointings from other instruments."""
+def _match_spoc_product_paths(products, manifest, observation_id):
+    paths = []
+    for description in ('Light curves', 'Target pixel files'):
+        matching = [row for row in products
+                    if row['obs_id'] == observation_id and row['description'] == description]
+        if len(matching) != 1 or np.ma.is_masked(matching[0]['productFilename']):
+            raise ValueError(f'Expected one {description} product for {observation_id}')
+        filename = str(matching[0]['productFilename'])
+        if not filename or os.path.basename(filename) != filename:
+            raise ValueError(f'Invalid SPOC product filename for {observation_id}')
+        matches = [row for row in manifest if not np.ma.is_masked(row['Local Path'])
+                   and os.path.basename(str(row['Local Path'])) == filename]
+        if len(matches) != 1 or np.ma.is_masked(matches[0]['Status']) or matches[0]['Status'] != 'COMPLETE':
+            raise ValueError(f'Download incomplete or ambiguous for {filename}')
+        paths.append(str(matches[0]['Local Path']))
+    if paths[0] == paths[1]:
+        raise ValueError('SPOC products must have distinct filenames')
+    return tuple(paths)
+
+
+def _build_tess_past_flags(number_pointings, tess_sectors, available_sectors):
+    """Return a file-backed TESS-sector mask padded for other instruments."""
     number_pointings = np.asarray(number_pointings, dtype=int)
     tess_sectors = np.asarray(tess_sectors, dtype=int)
+    available_sectors = np.asarray(available_sectors, dtype=int)
     if number_pointings.ndim != 1 or np.any(number_pointings < 0):
         raise ValueError("number_pointings must be a one-dimensional nonnegative array")
-    if tess_sectors.ndim != 1:
-        raise ValueError("tess_sectors must be a one-dimensional array")
+    if tess_sectors.ndim != 1 or available_sectors.ndim != 1:
+        raise ValueError("TESS sectors must be one-dimensional arrays")
     maximum_pointings = int(number_pointings.max(initial=0))
     if tess_sectors.size > maximum_pointings:
         raise ValueError("TESS sector count cannot exceed the maximum instrument pointing count")
     flags = np.zeros(maximum_pointings, dtype=bool)
-    flags[:tess_sectors.size] = tess_sectors < current_sector
+    flags[:tess_sectors.size] = np.isin(tess_sectors, available_sectors)
     return flags
 
 
@@ -104,8 +133,8 @@ def read_psfntess(a, b, k, l):
     indxrows = np.array([1, 513, 1025, 1536, 2048])
     indxcols = np.array([45, 557, 1069, 1580, 2092])
     
-    indxrowsthis = np.argmin(abs(k - indxrows))
-    indxcolsthis = np.argmin(abs(l - indxcols))
+    indxrowsthis = find_nearest_index(indxrows, k)
+    indxcolsthis = find_nearest_index(indxcols, l)
     
     pathdata = str(get_data_path() / 'tesspsfn') + os.sep
     pathsubs = pathdata + 'tess_prf-master/cam%d_ccd%d/' % (a, b)
@@ -113,6 +142,7 @@ def read_psfntess(a, b, k, l):
         path = pathsubs + 'tess2018243163601-prf-%d-%d-row%04d-col%04d.fits' % (a, b, indxrows[indxrowsthis], indxcols[indxcolsthis])
     else:
         path = pathsubs + 'tess2018243163600-prf-%d-%d-row%04d-col%04d.fits' % (a, b, indxrows[indxrowsthis], indxcols[indxcolsthis])
+    print(f'Reading from {path}...')
     listhdun = astropy.io.fits.open(path)
     listhdun.info()
     psfn = listhdun[0].data
@@ -583,9 +613,15 @@ def retr_cntpmodl(gdat, p, strgmodl, xpos, ypos, cnts, cntpbackscal, parapsfn, t
              
             for k in range(xpos.size):
                 
-                # Center the odd-sized PSF stamp on the source's pixel.
-                arryxpos = np.arange(int(xpos[k]) - gdat.numbsideevalhalf + 1, int(xpos[k]) + gdat.numbsideevalhalf)
-                arryypos = np.arange(int(ypos[k]) - gdat.numbsideevalhalf + 1, int(ypos[k]) + gdat.numbsideevalhalf)
+                if gmod.typepsfnshap == 'field':
+                    arryxpos = np.arange(gdat.numbside[p])
+                    arryypos = np.arange(gdat.numbside[p])
+                else:
+                    # Center the odd-sized PSF stamp on the source's pixel.
+                    arryxpos = np.arange(max(0, int(xpos[k]) - gdat.numbsideevalhalf + 1),
+                                         min(gdat.numbside[p], int(xpos[k]) + gdat.numbsideevalhalf))
+                    arryypos = np.arange(max(0, int(ypos[k]) - gdat.numbsideevalhalf + 1),
+                                         min(gdat.numbside[p], int(ypos[k]) + gdat.numbsideevalhalf))
                 arryxposmesh, arryyposmesh = np.meshgrid(arryxpos, arryypos)
                 arryxposmesh = arryxposmesh.flatten()
                 arryyposmesh = arryyposmesh.flatten()
@@ -593,10 +629,20 @@ def retr_cntpmodl(gdat, p, strgmodl, xpos, ypos, cnts, cntpbackscal, parapsfn, t
                 deltxpos = gdat.xposimag[p][arryxposmesh, arryyposmesh] - xpos[k]
                 deltypos = gdat.yposimag[p][arryxposmesh, arryyposmesh] - ypos[k]
 
+                if gmod.typepsfnshap == 'field':
+                    from pcat.psf import FieldDependentPSF
+
+                    field_psf = getattr(gmod, 'field_psf', None)
+                    if not isinstance(field_psf, FieldDependentPSF):
+                        raise ValueError('A PCAT field-dependent PSF is required')
+                    field_values = field_psf.evaluate(xpos[k], ypos[k], deltxpos, deltypos)
+                    if field_values.shape != (1, deltxpos.size, 1):
+                        raise ValueError('Lygos requires one PSF energy and quality class')
+                    psfnsour = field_values[0, :, 0]
                 if gmod.typepsfnshap == 'gauscirc':
-                    psfnsour = np.exp(-(deltxpos / parapsfn[0])**2 - (deltypos / parapsfn[0])**2)
+                    psfnsour = separable_gaussian_peak(deltxpos, deltypos, parapsfn[0], parapsfn[0], half_exponent=False)
                 if gmod.typepsfnshap.startswith('gauselli'):
-                    gausbvar = np.exp(-0.5 * (deltxpos / parapsfn[0])**2 - 0.5 * (deltypos / parapsfn[1])**2)
+                    gausbvar = separable_gaussian_peak(deltxpos, deltypos, parapsfn[0], parapsfn[1])
                     psfnsour = gausbvar + parapsfn[2] * deltxpos * gausbvar + parapsfn[3] * deltypos * gausbvar
                     psfnsour[psfnsour < 0] = 0.
                 if gmod.typepsfnshap == 'empi':
@@ -672,7 +718,7 @@ def retr_dictderipsfn(para, gdat, instrument_index):
 
     if xpos[0] == (gdat.numbside[instrument_index] - 1.) / 2. and ypos[0] == (gdat.numbside[instrument_index] - 1.) / 2. and xpos.size == 1:
         intg = int((gdat.numbside[instrument_index] - 1.) / 2.)
-        dictvarbderi['fraccent'] = cntpmodlpnts[intg, intg] / np.sum(cntpmodlpnts)
+        dictvarbderi['fraccent'] = normalize_by_sum(cntpmodlpnts[intg, intg], reference=cntpmodlpnts)
 
     return dictvarbderi
 
@@ -686,7 +732,7 @@ def retr_raticontsing(gdat, p, xpos, ypos, cnts, parapsfn):
     # contamination ratio
     raticont = np.empty(xpos.size - 1)
     for k in range(len(xpos)-1):
-        raticont[k] = np.sum(cntpmodl[:, :, 0] * cntpmodl[:, :, k+1])
+        raticont[k] = sum_of_products(cntpmodl[:, :, 0], cntpmodl[:, :, k+1])
     raticont /= np.sum(cntpmodl[:, :, 0])**2
     
     return raticont
@@ -723,6 +769,8 @@ def _retr_psf_parameters_from_medians(typepsfnshap, dictpmed, numbparapsfnempi=0
         names = ('sigmpsfnxpos', 'sigmpsfnypos', 'fracskewpsfnxpos', 'fracskewpsfnypos')
     elif typepsfnshap == 'empi':
         names = tuple('amplpsfnempi%04d' % index for index in range(numbparapsfnempi))
+    elif typepsfnshap == 'field':
+        names = ()
     else:
         raise ValueError('PSF parameter medians are unavailable for %s.' % typepsfnshap)
     return np.asarray([dictpmed[name] for name in names], dtype=float)
@@ -744,7 +792,7 @@ def retr_llik(para, gdat, instrument_index):
     
     cntpmodl = retr_cntpmodl(gdat, instrument_index, 'fitt', xpos, ypos, cnts, cntpbackscal, parapsfn, gdat.typesour)
     
-    chi2 = np.sum((gdat.cntpdatasexp - cntpmodl)**2 / gdat.cntpdatasexp)
+    chi2 = sum_squared_residuals_over_variance(gdat.cntpdatasexp - cntpmodl, gdat.cntpdatasexp)
     
     llik = -0.5 * chi2
     
@@ -804,8 +852,7 @@ def setp_cntp(gdat, strg, typecntpscal):
     cntp = getattr(gdat, strg)
     
     if strg.startswith('resi'):
-        vmin = np.nanpercentile(cntp, 0)
-        vmax = np.nanpercentile(cntp, 100)
+        vmin, vmax = scalar_percentiles(cntp, (0, 100), ignore_nan=True)
         vmax = max(abs(vmin), abs(vmax))
         vmin = -vmax
     else:
@@ -1032,7 +1079,7 @@ def init( \
          sizeplotcntp='doubcoln', \
 
          ## time offset for time-series plots
-         timeoffs=2457000., \
+         timeoffs=float(tess_bjd_reference()), \
 
          ## list of limits for temporal zoom
          listlimttimetzom=None, \
@@ -1074,7 +1121,20 @@ def init( \
     '''
     Perform photometry on time-series imaging data from TESS or LSST
     '''
-    
+    if limttimeignoqual is not None:
+        message = 'limttimeignoqual must contain two finite increasing real bounds'
+        if np.ma.is_masked(limttimeignoqual) or np.iscomplexobj(limttimeignoqual):
+            raise ValueError(message)
+        try:
+            bounds = np.asarray(limttimeignoqual)
+            components = np.asarray(limttimeignoqual, dtype=object)
+        except (TypeError, ValueError, OverflowError) as error:
+            raise ValueError(message) from error
+        if (bounds.shape != (2,) or bounds.dtype.kind not in 'iuf'
+                or any(isinstance(value, (bool, np.bool_)) for value in components.flat)
+                or not np.isfinite(bounds).all() or not components[0] < components[1]):
+            raise ValueError(message)
+
     # start the timer
     timeinittotl = timemodu.time()
     
@@ -1227,9 +1287,18 @@ def init( \
     for name in ['typepsfnshap', 'sigmpsfn', 'sigmpsfnxpos', 'sigmpsfnypos', 'fracskewpsfnxpos', 'fracskewpsfnypos']:
         if not hasattr(gdat.fitt, name):
             setattr(gdat.fitt, name, getattr(gdat.true, name))
+
+    if gdat.fitt.typepsfnshap == 'field':
+        from pcat.psf import FieldDependentPSF
+
+        field_psf = getattr(gdat.fitt, 'field_psf', None)
+        if not isinstance(field_psf, FieldDependentPSF) or field_psf.output_shape != (1, 1):
+            raise ValueError('Lygos requires a single-channel PCAT field-dependent PSF')
+        if gdat.typepsfnsubp != 'eval' or gdat.typepsfninfe != 'fixd':
+            raise ValueError('Lygos field-dependent PSFs require fixed direct evaluation')
     
     # string for date and time
-    gdat.strgtimestmp = datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
+    gdat.strgtimestmp = local_second_timestamp()
     
     print('')
     print('')
@@ -1334,6 +1403,8 @@ def init( \
         print('RA and DEC (%g %g) are provided as target identifier.' % (gdat.rasctarg, gdat.decltarg))
         gdat.strgmast = '%g %g' % (gdat.rasctarg, gdat.decltarg)
     elif gdat.nametarg is not None:
+        if gdat.nametarg != 'Earth' and 'simutargsynt' not in gdat.liststrgtypedata:
+            raise ValueError('Named targets requiring a catalog must provide sky coordinates or a catalog identifier')
         gdat.typetarg = 'sols'
         print('A Solar System object is provided as target identifier: %s.' % gdat.nametarg)
         print('temp: Making up an RA and DEC for the target...')
@@ -1363,12 +1434,11 @@ def init( \
     for p in gdat.indxinst:
         if gdat.liststrginst[p].startswith('LSST'):
             gdat.sizepixl[p] = 0.2
-        elif gdat.liststrginst[p].startswith('TESS') or gdat.liststrginst[p] == 'TGEO-IR':
+        elif gdat.liststrginst[p].startswith('TESS'):
+            gdat.sizepixl[p] = 21.  # [arcsec]
+        elif gdat.liststrginst[p] == 'TGEO-IR':
             # temp
-            gdat.sizepixl[p] = 21.
-        elif gdat.liststrginst[p] == 'TESSCam':
-            # temp
-            gdat.sizepixl[p] = 21.
+            gdat.sizepixl[p] = 21.  # [arcsec]
         elif gdat.liststrginst[p] == 'ULTRASAT':
             gdat.sizepixl[p] = 2.
         elif gdat.liststrginst[p] == 'TGEO-UV':
@@ -1404,10 +1474,8 @@ def init( \
     gdat.refr.lablcatl = []
     
     if not 'simutargsynt' in gdat.liststrgtypedata and gdat.nametarg != 'Earth':
-        # temp -- check that the closest TIC to a given TIC is itself
         if gdat.maxmradiquer is None:
-            # temp
-            gdat.maxmradiquer = 0.1 * np.amax(gdat.sizepixl * np.sqrt(2.) * (gdat.numbside + 4) / 2.)
+            gdat.maxmradiquer = np.amax(gdat.sizepixl * np.sqrt(2.) * (gdat.numbside + 4) / 2.)
         print('gdat.maxmradiquer')
         print(gdat.maxmradiquer)
         print('gdat.sizepixl')
@@ -1415,10 +1483,28 @@ def init( \
         print('Querying the TIC within %.3g arcseconds around the source with the MAST keyword %s and maximum Tmag %g...' \
                                                                                     % (gdat.maxmradiquer, gdat.strgmast, gdat.maxmtmagcatl))
         coordinates = '%g %g' % (gdat.rasctarg, gdat.decltarg) if gdat.rasctarg is not None else gdat.strgmast
-        catalogData = astroquery.mast.Catalogs.query_criteria(coordinates=coordinates, radius='%ds' % gdat.maxmradiquer, catalog="TIC", Tmag=[-20., gdat.maxmtmagcatl])
+        catalogData = astroquery.mast.Catalogs.query_criteria(coordinates=coordinates, radius=gdat.maxmradiquer * u.arcsec, catalog="TIC", Tmag=[-20., gdat.maxmtmagcatl])
         print('Found %d TIC sources within %.3g arcseconds.' % (len(catalogData), gdat.maxmradiquer))
         if len(catalogData) == 0:
             raise Exception('')
+        target_index = None
+        if gdat.typetarg in ('TICID', 'TOIID'):
+            matches = [index for index, value in enumerate(catalogData['ID'])
+                       if not np.ma.is_masked(value) and str(value) == str(gdat.ticitarg)]
+            if len(matches) != 1:
+                raise ValueError('Requested TIC must appear exactly once in the positional catalog')
+            target_index = matches[0]
+        elif gdat.typetarg == 'mast' and len(catalogData) > 1:
+            if 'dstArcSec' not in catalogData.colnames or np.ma.is_masked(catalogData['dstArcSec']):
+                raise ValueError('TIC catalog must provide unmasked source separations for name matching')
+            separations = np.asarray(catalogData['dstArcSec'], dtype=float)
+            if not np.isfinite(separations).all() or np.any(separations < 0):
+                raise ValueError('TIC catalog separations must be finite and nonnegative')
+            target_index = int(np.argmin(separations))
+            if np.count_nonzero(separations == separations[target_index]) != 1:
+                raise ValueError('TIC catalog has multiple equally close sources')
+        if target_index is not None:
+            catalogData = catalogData[np.concatenate(([target_index], np.delete(np.arange(len(catalogData)), target_index)))]
         gdat.refr.lablcatl += ['TIC']
     
     if gdat.nametarg == 'Earth':
@@ -1588,11 +1674,11 @@ def init( \
             for strgfeat in gdat.refr.liststrgfeatbase[q]:
                 temp = np.copy(gdat.refr.catlbase[0][strgfeat])
                 sizeprim = gdat.refr.catlbase[0][strgfeat].size + 1
-                if strgfeat == 'labl':
+                if strgfeat in ('labl', 'TICID'):
                     gdat.refr.catlbase[0][strgfeat] = np.empty(sizeprim, dtype=object)
                 else:
                     gdat.refr.catlbase[0][strgfeat] = np.empty(sizeprim)
-                gdat.refr.catlbase[0][strgfeat][0] = getattr(gdat, strgfeat + 'targ')
+                gdat.refr.catlbase[0][strgfeat][0] = None if strgfeat == 'TICID' else getattr(gdat, strgfeat + 'targ')
                 gdat.refr.catlbase[0][strgfeat][1:] = temp
         gdat.refr.numbpntsbase[q] = gdat.refr.catlbase[q]['labl'].size    
         gdat.refr.indxpntsbase[q] = np.arange(gdat.refr.numbpntsbase[q])
@@ -1837,7 +1923,10 @@ def init( \
         gdat.listtccdspoc = []
         print('boolutiltpxf')
         print(boolutiltpxf)
-        if boolutiltpxf:
+        if boolutiltpxf and any(
+            gdat.liststrginst[p] == 'TESS' and (not gdat.boolinptnumbside or gdat.numbside[p] == 11)
+            for p in gdat.indxinst
+        ):
             
             # get the list of sectors for which TPF data are available
             print('Retrieving the list of available TESS sectors for which there is higher-cadence SPOC TPF data...')
@@ -1847,12 +1936,16 @@ def init( \
             print('%d observation tables have been found.' % numbtablobsv)
             listprodspoc = []
             for k, tablobsv in enumerate(listtablobsv):
-                
-                listprodspoctemp = astroquery.mast.Observations.get_product_list(tablobsv)
-                
-                if listtablobsv['distance'][k] > 0:
+                distance = listtablobsv['distance'][k]
+                if np.ma.is_masked(distance) or np.iscomplexobj(distance):
+                    raise ValueError('MAST observation distance must be a finite nonnegative real value')
+                distance = np.asarray(distance)
+                if distance.ndim != 0 or distance.dtype.kind not in 'iuf' or not np.isfinite(distance) or distance < 0:
+                    raise ValueError('MAST observation distance must be a finite nonnegative real value')
+                if distance > 0:
                     continue
 
+                listprodspoctemp = astroquery.mast.Observations.get_product_list(tablobsv)
                 strgdesc = ['Target pixel files', 'Light curves']
                 listprodspoctemp = astroquery.mast.Observations.filter_products(listprodspoctemp, description=strgdesc)
                 for a in range(len(listprodspoctemp)):
@@ -1867,7 +1960,7 @@ def init( \
                         gdat.listtcamspoc.append(-1) 
                         gdat.listtccdspoc.append(-1) 
                         
-                        listprodspoc.append(listprodspoctemp)
+                        listprodspoc.append((tsec, listprodspoctemp[a]['obs_id'], listprodspoctemp))
             
             gdat.listtsecspoc = np.array(gdat.listtsecspoc, dtype=int)
             gdat.listtcamspoc = np.array(gdat.listtcamspoc, dtype=int)
@@ -1898,15 +1991,11 @@ def init( \
 
             listpathdownspoclcur = []
             listpathdownspoctpxf = []
-            for k in range(len(listprodspoc)):
-                manifest = astroquery.mast.Observations.download_products(listprodspoc[k], download_dir=gdat.pathdatatarg)
-                listpathdownspoclcur.append(manifest['Local Path'][0])
-                listpathdownspoctpxf.append(manifest['Local Path'][1])
-
-            ## make sure the list of paths to sector files are time-sorted
-            listpathdownspoc.sort()
-            listpathdownspoclcur.sort()
-            listpathdownspoctpxf.sort()
+            for _, observation_id, products in sorted(listprodspoc, key=lambda entry: entry[0]):
+                manifest = astroquery.mast.Observations.download_products(products, download_dir=gdat.pathdatatarg)
+                light_curve_path, pixel_path = _match_spoc_product_paths(products, manifest, observation_id)
+                listpathdownspoclcur.append(light_curve_path)
+                listpathdownspoctpxf.append(pixel_path)
             
             ## read SPOC TPFs
             gdat.listhdundataspoc = [[] for o in gdat.indxtsecspoc]
@@ -2033,7 +2122,7 @@ def init( \
     gdat.numbpoin = np.ones(gdat.numbinst, dtype=int)
     for p in gdat.indxinst:
         gdat.numbpoin[p] = gdat.listipnt[p].size
-    gdat.booltesspast = _build_tess_past_flags(gdat.numbpoin, [], 65)
+    gdat.booltesspast = _build_tess_past_flags(gdat.numbpoin, [], [])
     
     # TESS-specific
     if booltessanyy:
@@ -2042,10 +2131,6 @@ def init( \
         gdat.dictoutp['listtcam'] = gdat.listtcam
         gdat.dictoutp['listtccd'] = gdat.listtccd
         
-        ## current pointing ID of TESS
-        # temp: automatize this
-        gdat.tseccurr = 65
-
         if gdat.booldiag:
             if len(gdat.listtsec) != len(gdat.listtcam):
                 print('')
@@ -2060,7 +2145,8 @@ def init( \
         # Boolean flag to indicate TESS data in the "past"
         ## if False, it means the data must be simulated
         gdat.booltesspast = _build_tess_past_flags(
-            gdat.numbpoin, gdat.listtsec, gdat.tseccurr
+            gdat.numbpoin, gdat.listtsec,
+            np.concatenate((gdat.listtsecffim, gdat.listtsecspoc)),
         )
             
     if gdat.boolterm:
@@ -2140,18 +2226,14 @@ def init( \
                         print('')
                         print('gdat.listipnt[p]')
                         print(gdat.listipnt[p])
-                        print('gdat.tseccurr')
-                        print(gdat.tseccurr)
+                        print('Available TESS sectors')
+                        print(gdat.listtsecconc)
                         print('gdat.liststrginst[p]')
                         print(gdat.liststrginst[p])
                         print('gdat.liststrgtypedata[p]')
                         print(gdat.liststrgtypedata[p])
                         raise Exception('gdat.booltesspast[o] is False, so the data must be simulated.')
 
-                    if gdat.booltpxf[p][o]:
-                        if gdat.boolinptnumbside:
-                            raise Exception('')
-        
         print('gdat.indxtsec[p]')
         print(gdat.indxtsec[p])
         print('gdat.booltpxf[p]')
@@ -2166,8 +2248,7 @@ def init( \
             for o, tsec in enumerate(gdat.listipnt[p]):
                 if gdat.liststrginst[p] == 'TESS':
                     if gdat.booltpxf[p][o]:
-                        # temp does not work with 20sc
-                        gdat.typecade[p][o] = '2min'
+                        gdat.typecade[p][o] = '20sc' if gdat.boolfasttpxf else '2min'
                     else:
                         if tsec >= 56:
                             gdat.typecade[p][o] = '200s'
@@ -2368,7 +2449,7 @@ def init( \
         print(gdat.refr.catlbase[q])
         print('distsqrd')
         print(distsqrd)
-        fracblen = gdat.refr.catlbase[q]['cntsesti'] / gdat.refr.catlbase[q]['cntsesti'][0] * np.exp(-0.5*distsqrd/(1./3600.)**2)
+        fracblen = gdat.refr.catlbase[q]['cntsesti'] / gdat.refr.catlbase[q]['cntsesti'][0] * gaussian_from_squared_distance(distsqrd, 1./3600.)
         print('fracblen')
         print(fracblen)
         print('gdat.booldiag')
@@ -2588,7 +2669,7 @@ def init( \
                 gdat.latiobvt = -30.24506
                 gdat.longobvt = -70.74913
                 gdat.strgtimeobvtyear = '2024-06-01'
-                gdat.listdelttimeobvtyear = np.arange(0., 365.25 * 10., 0.25)
+                gdat.listdelttimeobvtyear = np.arange(0., days_per_julian_year() * 10., 0.25)
                 gdat.heigobvt = 2663 # [meters]
 
                 massairr = tdpy.calc_visitarg(gdat.rasctarg, gdat.decltarg, gdat.latiobvt, gdat.longobvt, gdat.strgtimeobvtyear, \
@@ -2849,7 +2930,7 @@ def init( \
                         summgene(gdat.listhdundata[p][o])
                         raise Exception('gdat.listhdundata[p][o] is empty.')
                     
-                gdat.listtime[p][o] = gdat.listhdundata[p][o][1].data['TIME'] + 2457000
+                gdat.listtime[p][o] = gdat.listhdundata[p][o][1].data['TIME'] + tess_bjd_reference()
                 
                 # quality flag
                 gdat.listqualdata[p][o] = gdat.listhdundata[p][o][1].data['QUALITY']
@@ -2872,26 +2953,29 @@ def init( \
                 if gdat.booltpxf[p][o]:
                     gdat.numbside[p] = gdat.cntpdata.shape[1]
                 
-                #booldatagood = np.isfinite(gdat.listtime[p][o])
                 print('Checking to mask out bad data with zero or negative counts...')
-                booldatagood = np.any(gdat.cntpdata > 0, axis=(0, 1))
+                booldatagood = np.isfinite(gdat.listtime[p][o]) & np.any(gdat.cntpdata > 0, axis=(0, 1))
                 if gdat.boolmaskqual:
                     print('Checking to mask out bad data with quality flags...')
-                    booldatagood = booldatagood & (gdat.listqualdata[p][o] == 0)
+                    boolqualgood = gdat.listqualdata[p][o] == 0
 
                     if limttimeignoqual is not None:
                         print('Ignoring the quality mask between %g and %g...' % (limttimeignoqual[0], limttimeignoqual[1]))
-                        booldatagood = booldatagood & ((limttimeignoqual[0] < gdat.listtime[p][o]) & (gdat.listtime[p][o] < limttimeignoqual[1]))
+                        boolqualgood = boolqualgood | ((limttimeignoqual[0] < gdat.listtime[p][o]) & (gdat.listtime[p][o] < limttimeignoqual[1]))
+                    booldatagood = booldatagood & boolqualgood
                 indxtimedatagood = np.where(booldatagood)[0]
-                fracgood = 100. * float(indxtimedatagood.size) / gdat.listtime[p][o].size
-                print('Fraction of unmasked (good) times: %.4g percent' % fracgood)
+                if gdat.listtime[p][o].size:
+                    fracgood = 100. * float(indxtimedatagood.size) / gdat.listtime[p][o].size
+                    print('Fraction of unmasked (good) times: %.4g percent' % fracgood)
+                else:
+                    print('No raw cadences are available for this sector.')
+                gdat.listtime[p][o] = gdat.listtime[p][o][indxtimedatagood]
+                gdat.listqualdata[p][o] = gdat.listqualdata[p][o][indxtimedatagood]
+                gdat.cntpdata = gdat.cntpdata[:, :, indxtimedatagood]
                 if indxtimedatagood.size == 0:
+                    gdat.numbtime[p][o] = 0
                     print('No good data found for this sector. The returned list will have an empty element.')
                     continue
-        
-                # keep good times and discard others
-                gdat.listtime[p][o] = gdat.listtime[p][o][indxtimedatagood]
-                gdat.cntpdata = gdat.cntpdata[:, :, indxtimedatagood]
             
             else:   
                 raise Exception('')
@@ -3078,7 +3162,7 @@ def init( \
                 print('Correcting the reference catalog for proper motion...')
                 for q in gdat.refr.indxcatl:
                     # epoch for correcting the RA and DEC for proper motion.
-                    gdat.epocpmot = (np.mean(gdat.listtime[p][o]) - 2433282.5) / 365.25 + 1950.
+                    gdat.epocpmot = (np.mean(gdat.listtime[p][o]) - 2433282.5) / days_per_julian_year() + 1950.
                     print('Epoch: %g' % gdat.epocpmot)
                     
                     pmra = gdat.refr.catlbase[q]['pmra']
@@ -3086,14 +3170,14 @@ def init( \
                     rascorig = gdat.refr.catlbase[q]['rascorig']
                     declorig = gdat.refr.catlbase[q]['declorig']
                     
-                    indx = np.where(np.isfinite(pmra) & np.isfinite(rascorig))[0]
+                    indx = np.where(finite_pair_mask(pmra, rascorig))[0]
                     gdat.refr.catl[q][p][o]['rasc'][indx] = gdat.refr.catlbase[q]['rascorig'][indx] + \
                                                                 gdat.refr.catlbase[q]['pmra'][indx] * (gdat.epocpmot - 2015.5) / (1000. * 3600.)
                     
                     if not np.isfinite(gdat.refr.catl[q][p][o]['rasc']).all():
                         raise Exception('')
 
-                    indx = np.where(np.isfinite(pmde) & np.isfinite(declorig))[0]
+                    indx = np.where(finite_pair_mask(pmde, declorig))[0]
                     gdat.refr.catl[q][p][o]['decl'][indx] = gdat.refr.catlbase[q]['declorig'][indx] + \
                                                                 gdat.refr.catlbase[q]['pmde'][indx] * (gdat.epocpmot - 2015.5) / (1000. * 3600.)
                         
@@ -3146,7 +3230,7 @@ def init( \
                     timecbvs = listhdun[1].data['TIME']
                     gdat.numbcbvs = 5
                     gdat.indxcbvs = np.arange(gdat.numbcbvs)
-                    timecbvstemp = listhdun[1].data['TIME'] + 2457000
+                    timecbvstemp = listhdun[1].data['TIME'] + tess_bjd_reference()
                     cbvsraww = np.empty((timecbvstemp.size, gdat.numbcbvs))
                     gdat.cbvs = np.empty((gdat.numbtime[p][o], gdat.numbcbvs))
                     for i in gdat.indxcbvs:
@@ -3175,7 +3259,7 @@ def init( \
                                 strgyaxi = 'y'
                                 posi = gdat.yposimag[p]
                             strgplot = 'cent'
-                            temp = np.sum(posi[None, :, :, None] * gdat.cntpdata, axis=(0, 1, 2)) / np.sum(gdat.cntpdata, axis=(0, 1, 2))
+                            temp = weighted_mean(posi[None, :, :, None], gdat.cntpdata, axis=(0, 1, 2))
                         else:
                             temp = gdat.cbvs[:, k]
                             strgyaxi = 'CBV$_{%d}$' % k
@@ -3190,7 +3274,7 @@ def init( \
                         plt.close()
             
             gdat.quat = None
-            if gdat.liststrginst[p] == 'TESS' and gdat.listipnt[p][o] < gdat.tseccurr:
+            if gdat.liststrginst[p] == 'TESS' and gdat.booltesspast[o]:
                 gdat.quat = np.zeros((gdat.numbtime[p][o], 3))
                 #if len(os.listdir(gdat.pathcbvs)) == 0 and gdat.boolplotquat:
                 if gdat.boolplotquat:
@@ -3209,7 +3293,7 @@ def init( \
                             figr, axis = plt.subplots(3, 1, figsize=gdat.sizefigrdoublcur, sharex=True)
                             for k in range(1, 4):
                                 strg = 'C%d_Q%d' % (gdat.listtcam[o], k)
-                                gdat.quat[:, k-1] = scipy.interpolate.interp1d(dataquat['TIME'] + 2457000, dataquat[strg], \
+                                gdat.quat[:, k-1] = scipy.interpolate.interp1d(dataquat['TIME'] + tess_bjd_reference(), dataquat[strg], \
                                                                                                 fill_value=0, bounds_error=False)(gdat.listtime[p][o])
                                 minm = np.percentile(dataquat[strg], 0.05)
                                 maxm = np.percentile(dataquat[strg], 99.95)
@@ -3319,8 +3403,8 @@ def init( \
                     #print('Iteration %d...' % n)
                     
                     # for each source, find the distance to all other sources
-                    dist = np.sqrt((gdat.fitt.catl['xpos'][:, None] - gdat.fitt.catl['xpos'][None, :])**2 + \
-                                                                (gdat.fitt.catl['ypos'][:, None] - gdat.fitt.catl['ypos'][None, :])**2)
+                    dist = quadrature_pair(gdat.fitt.catl['xpos'][:, None] - gdat.fitt.catl['xpos'][None, :],
+                                           gdat.fitt.catl['ypos'][:, None] - gdat.fitt.catl['ypos'][None, :])
                     dist[range(dist.shape[0]), range(dist.shape[0])] = 1e10
                     # find the index of the closest neighbor
                     n, m = np.unravel_index(np.argmin(dist), dist.shape)
@@ -3346,8 +3430,7 @@ def init( \
                 print('')
                 return gdat.dictoutp
             
-            gdat.fitt.numbpnts = np.empty(gdat.numbanls, dtype=int)
-            gdat.fitt.numbpnts[0] = gdat.fitt.catl['xpos'].size
+            gdat.fitt.numbpnts = np.full(gdat.numbanls, gdat.fitt.catl['xpos'].size, dtype=int)
             
             if gdat.booldiag:
                 for e, nameanls in enumerate(gdat.listnameanls):
@@ -3465,24 +3548,19 @@ def init( \
                         print(gdat.listnameanls)
                         raise Exception('length of gdat.fitt.catl[labl] should be same as gdat.fitt.numbpnts[e].')
 
-            for strgmodl in gdat.liststrgmodl:
-                gmod = getattr(gdat, strgmodl)
-                
-                if strgmodl == 'fitt':
-                    catl = gdat.fitt.catl
+            analysis_index = gdat.listnameanls.index('psfn') if 'psfn' in gdat.listnameanls else 0
+            catl = gdat.fitt.catl
+            lablcomp = [[] for k in gdat.fitt.indxcomp[analysis_index]]
+            for k in gdat.fitt.indxcomp[analysis_index]:
+                if k == 0:
+                    lablcomp[k] = gdat.labltarg
+                    if gdat.labltarg != catl['labl'][k]:
+                        lablcomp[k] += ' (%s)' % catl['labl'][k]
+                elif k == gdat.fitt.numbcomp[analysis_index] - 1:
+                    lablcomp[k] = 'Background'
                 else:
-                    catl = gdat.refr.catl
-                lablcomp = [[] for k in gmod.indxcomp[e]]
-                for k in gmod.indxcomp[e]:
-                    if k == 0:
-                        lablcomp[k] = gdat.labltarg
-                        if gdat.labltarg != catl['labl'][k]:
-                            lablcomp[k] += ' (%s)' % catl['labl'][k]
-                    elif k == gmod.numbcomp - 1:
-                        lablcomp[k] = 'Background'
-                    else:
-                        lablcomp[k] = '%s (Centered on %s)' % (catl['labl'][k], catl['labl'][0])
-            tdpy.setp_para_defa(gdat, 'full', 'lablcomp', lablcomp)
+                    lablcomp[k] = '%s (Centered on %s)' % (catl['labl'][k], catl['labl'][0])
+            tdpy.setp_para_defa(gdat, 'fitt', 'lablcomp', lablcomp)
     
             updt_strgsave(gdat, strgchun, 1, 1, p, o)
             
@@ -3677,6 +3755,8 @@ def init( \
                     gdat.fitt.parapsfn[1] = gdat.fitt.sigmpsfnypos
                     gdat.fitt.parapsfn[2] = gdat.fitt.fracskewpsfnxpos
                     gdat.fitt.parapsfn[3] = gdat.fitt.fracskewpsfnypos
+                elif gdat.fitt.typepsfnshap == 'field':
+                    gdat.fitt.parapsfn = np.empty(0, dtype=float)
                 elif gdat.fitt.typepsfnshap == 'data':
                     pass
                 else:
@@ -3868,7 +3948,7 @@ def init( \
                             gdat.medifittcnts = np.median(gdat.fitt.arrytser[p][o][e][x][y][indxtimegood, 1, :], 0)
                             print('Median flux of the light curve of the central source is %g ADU.' % gdat.medifittcnts[0])
                             
-                            gdat.medifittcntsinit = np.median(gdat.fitt.arrytser[p][o][e][x][y][indxtimegood[:int(indxtimegood.size*0.1)], 1, :], 0)
+                            gdat.medifittcntsinit = np.median(gdat.fitt.arrytser[p][o][e][x][y][indxtimegood[:max(1, int(indxtimegood.size*0.1))], 1, :], 0)
                             print('Median flux of the initial 10%% of the light curve of the central source is %g ADU.' % gdat.medifittcntsinit[0])
                             
                             print('Normalizing the time-series flux...')

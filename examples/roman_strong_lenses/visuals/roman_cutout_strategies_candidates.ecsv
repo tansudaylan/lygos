@@ -1,0 +1,60 @@
+# %ECSV 1.0
+# ---
+# datatype:
+# - {name: cutout_id, datatype: int64}
+# - {name: column, datatype: int64}
+# - {name: row, datatype: int64}
+# - {name: ra, datatype: float64}
+# - {name: dec, datatype: float64}
+# - {name: valid_fraction, datatype: float64}
+# - {name: score, datatype: float64}
+# - {name: classification, datatype: string}
+# - {name: classification_message, datatype: string}
+# - {name: candidate_column, datatype: float64}
+# - {name: candidate_row, datatype: float64}
+# - {name: candidate_ra, datatype: float64}
+# - {name: candidate_dec, datatype: float64}
+# - {name: ring_radius, datatype: float64}
+# - {name: candidate_group, datatype: int64}
+# - {name: representative, datatype: bool}
+# - {name: fit_status, datatype: string}
+# - {name: fit_message, datatype: string}
+# - {name: true_lens, datatype: bool}
+# - {name: nearest_lens, datatype: int64}
+# meta: !!omap
+# - {score_name: annular_excess_snr}
+# - {threshold: 13.666618586760398}
+# - {size: 127}
+# - {overlap: 42}
+# - {margin: 21}
+# - {merge_radius: 4.0}
+# - {max_models: 4}
+# - {source: 'Mejiro Roman F129, STPSF and GalSim'}
+# - {data_kind: simulated}
+# - {interpretation: Candidates require follow-up. Scores are not lens probabilities.}
+# schema: astropy-2.0
+cutout_id column row ra dec valid_fraction score classification classification_message candidate_column candidate_row candidate_ra candidate_dec ring_radius candidate_group representative fit_status fit_message true_lens nearest_lens
+91 3623 84 nan nan 1.0 43.198101644332496 lens_candidate "" 3682.0 112.0 nan nan 4.0 2 True success "`ftol` termination condition is satisfied. / `ftol` termination condition is satisfied." False 6
+236 3708 337 nan nan 0.9998759997519995 13.666618586760398 lens_candidate "" 3808.0 412.0 nan nan 5.0 23 True budget_excluded "" False 10
+348 1011 589 nan nan 1.0 27.98123353153227 lens_candidate "" 1086.0 619.0 nan nan 7.0 8 True budget_excluded "" False 35
+353 1432 589 nan nan 0.9998759997519995 27.614635053335423 lens_candidate "" 1522.0 616.0 nan nan 4.0 9 True budget_excluded "" False 39
+418 2865 674 nan nan 1.0 28.538187599607273 lens_candidate "" 2960.0 751.0 nan nan 3.0 7 True budget_excluded "" True 8
+479 3961 758 nan nan 1.0 13.98113640834633 lens_candidate "" 4008.0 825.0 nan nan 7.0 22 True budget_excluded "" False 14
+680 674 1179 nan nan 1.0 17.47177857004537 lens_candidate "" 743.0 1251.0 nan nan 3.0 17 True budget_excluded "" False 20
+780 1011 1348 nan nan 1.0 26.48757032490696 lens_candidate "" 1115.0 1445.0 nan nan 5.0 10 True budget_excluded "" False 39
+864 0 1516 nan nan 0.9999379998759997 32.442178834803805 lens_candidate "" 33.0 1575.0 nan nan 13.0 4 True budget_excluded "" True 0
+884 1685 1516 nan nan 1.0 53.986671881312134 lens_candidate "" 1768.0 1554.0 nan nan 4.0 0 True success "`ftol` termination condition is satisfied. / `ftol` termination condition is satisfied." False 39
+929 1432 1601 nan nan 1.0 15.69858771802419 lens_candidate "" 1506.0 1695.0 nan nan 5.0 19 True budget_excluded "" False 39
+957 3792 1601 nan nan 1.0 29.54804297329672 lens_candidate "" 3844.0 1663.0 nan nan 3.0 5 True budget_excluded "" False 25
+1070 1179 1854 nan nan 0.9999379998759997 29.479849177503485 lens_candidate "" 1202.0 1953.0 nan nan 3.0 6 True budget_excluded "" False 3
+1110 505 1938 nan nan 0.9999379998759997 18.623661056528192 lens_candidate "" 565.0 2035.0 nan nan 4.0 16 True budget_excluded "" False 1
+1160 674 2022 nan nan 1.0 23.749474036565232 lens_candidate "" 703.0 2088.0 nan nan 3.0 12 True budget_excluded "" False 1
+1335 3286 2275 nan nan 0.9998759997519995 36.40440891005815 lens_candidate "" 3334.0 2363.0 nan nan 4.0 3 True success "`ftol` termination condition is satisfied. / `ftol` termination condition is satisfied." False 32
+1457 1432 2528 nan nan 1.0 24.56383069544342 lens_candidate "" 1462.0 2622.0 nan nan 16.0 11 True budget_excluded "" True 18
+1630 3876 2781 nan nan 1.0 45.19657254415763 lens_candidate "" 3969.0 2848.0 nan nan 3.0 1 True success "`ftol` termination condition is satisfied. / `ftol` termination condition is satisfied." False 23
+1955 2949 3371 nan nan 0.9999379998759997 20.938624611667844 lens_candidate "" 3028.0 3421.0 nan nan 7.0 13 True budget_excluded "" False 28
+2034 1516 3539 nan nan 1.0 17.119982861330985 lens_candidate "" 1606.0 3579.0 nan nan 4.0 18 True budget_excluded "" False 33
+2134 1854 3708 nan nan 1.0 14.756607781054253 lens_candidate "" 1945.0 3740.0 nan nan 4.0 20 True budget_excluded "" False 33
+2166 505 3792 nan nan 1.0 14.368605361686141 lens_candidate "" 547.0 3837.0 nan nan 3.0 21 True budget_excluded "" False 11
+2177 1432 3792 nan nan 1.0 19.314741382912377 lens_candidate "" 1459.0 3825.0 nan nan 3.0 15 True budget_excluded "" False 33
+2190 2528 3792 nan nan 1.0 20.132097685436545 lens_candidate "" 2625.0 3854.0 nan nan 4.0 14 True budget_excluded "" False 28

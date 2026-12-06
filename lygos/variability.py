@@ -45,6 +45,24 @@ def compute_variability_products(stack: ImageStack) -> dict[str, np.ndarray]:
     }
 
 
+def _select_variable_pixel(temporal_median, variability):
+    if not np.isfinite(variability).any():
+        raise ValueError("stack contains no pixel with a valid nonzero median flux")
+    finite_median = temporal_median[np.isfinite(temporal_median)]
+    background_level = np.median(finite_median)
+    background_scatter = robust_scatter(finite_median)
+    source_mask = temporal_median > background_level + 3.0 * background_scatter
+    if not source_mask.any():
+        source_mask = np.isfinite(temporal_median)
+    source_variability = np.where(source_mask, variability, np.nan)
+    if not np.isfinite(source_variability).any():
+        source_variability = variability
+    pixel_row, pixel_column = np.unravel_index(
+        np.nanargmax(source_variability), source_variability.shape
+    )
+    return source_variability, pixel_row, pixel_column
+
+
 def plot_variability_summary(
     stack: ImageStack,
     output_path: str | Path,
@@ -65,21 +83,7 @@ def plot_variability_summary(
     products = compute_variability_products(good)
     temporal_median = products["temporal_median"]
     variability = products["relative_variability_percent"]
-    if not np.isfinite(variability).any():
-        raise ValueError("stack contains no pixel with a valid nonzero median flux")
-
-    finite_median = temporal_median[np.isfinite(temporal_median)]
-    background_level = np.median(finite_median)
-    background_scatter = robust_scatter(finite_median)
-    source_mask = temporal_median > background_level + 3.0 * background_scatter
-    if not source_mask.any():
-        source_mask = np.isfinite(temporal_median)
-    source_variability = np.where(source_mask, variability, np.nan)
-    if not np.isfinite(source_variability).any():
-        source_variability = variability
-    pixel_row, pixel_column = np.unravel_index(
-        np.nanargmax(source_variability), source_variability.shape
-    )
+    source_variability, pixel_row, pixel_column = _select_variable_pixel(temporal_median, variability)
     pixel_baseline = temporal_median[pixel_row, pixel_column]
 
     figure, axes = plt.subplots(1, 3, figsize=(13.5, 4.2), facecolor="white", constrained_layout=True)
@@ -134,20 +138,7 @@ def plot_variability_summary_bokeh(
     products = compute_variability_products(good)
     temporal_median = products["temporal_median"]
     variability = products["relative_variability_percent"]
-    if not np.isfinite(variability).any():
-        raise ValueError("stack contains no pixel with a valid nonzero median flux")
-    finite_median = temporal_median[np.isfinite(temporal_median)]
-    background_level = np.median(finite_median)
-    background_scatter = robust_scatter(finite_median)
-    source_mask = temporal_median > background_level + 3.0 * background_scatter
-    if not source_mask.any():
-        source_mask = np.isfinite(temporal_median)
-    source_variability = np.where(source_mask, variability, np.nan)
-    if not np.isfinite(source_variability).any():
-        source_variability = variability
-    pixel_row, pixel_column = np.unravel_index(
-        np.nanargmax(source_variability), source_variability.shape
-    )
+    source_variability, pixel_row, pixel_column = _select_variable_pixel(temporal_median, variability)
     pixel_baseline = temporal_median[pixel_row, pixel_column]
     rows, columns = temporal_median.shape
     plots = []

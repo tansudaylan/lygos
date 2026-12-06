@@ -4,16 +4,25 @@
 from __future__ import annotations
 
 import argparse
-from datetime import datetime, timezone
-import hashlib
 import json
 from pathlib import Path
-import re
 
 import matplotlib.pyplot as plt
 import numpy as np
 from tdpy.cli import add_plot_arguments
+from tdpy.paths import utc_second_timestamp
 from tdpy.verbosity import print
+
+from tdpy.astro import tess_bjd_reference
+
+from tdpy.exoplanet import centered_phase_fraction
+
+from tdpy.numerics import bin_centers_from_edges
+
+from tdpy.numerics import quadrature_sum_divided_by_count
+from tdpy.plotting import visual_theme_path
+from tdpy.serialization import file_sha256
+from tdpy.statistics import photometry_valid_mask
 
 import lygos
 
@@ -41,7 +50,7 @@ TARGETS = {
         "signal_type": "Transit and orbital phase curve",
     },
 }
-BTJD_OFFSET_DAYS = 2457000.0  # [day]
+BTJD_OFFSET_DAYS = float(tess_bjd_reference())  # [day]
 
 
 def phase_fold_aperture_light_curve(light_curve, period_days: float, epoch_btjd: float,
@@ -55,15 +64,15 @@ def phase_fold_aperture_light_curve(light_curve, period_days: float, epoch_btjd:
             or quality.shape != time.shape or not np.isfinite([period_days, epoch_btjd]).all()
             or period_days <= 0.0 or bin_count < 4):
         raise ValueError("Light-curve arrays, orbital period, and phase bins must be valid")
-    keep = (quality == 0) & np.isfinite(time) & np.isfinite(flux) & np.isfinite(errors)
+    keep = photometry_valid_mask(time, flux, errors, quality, require_positive_error=False)
     median_flux = float(np.median(flux[keep]))
     if not np.isfinite(median_flux) or median_flux <= 0.0:
         raise ValueError("Aperture light curve requires a positive median flux")
-    phase = (time[keep] - epoch_btjd + 0.5 * period_days) % period_days / period_days - 0.5
+    phase = centered_phase_fraction(time[keep], period_days, epoch_btjd, use_mod_operator=True)
     normalized_flux = flux[keep] / median_flux
     normalized_error = errors[keep] / median_flux
     edges = np.linspace(-0.5, 0.5, bin_count + 1)
-    centers = 0.5 * (edges[:-1] + edges[1:])
+    centers = bin_centers_from_edges(edges)
     binned_flux = np.full(bin_count, np.nan)
     binned_error = np.full(bin_count, np.nan)
     counts = np.zeros(bin_count, dtype=int)
@@ -74,7 +83,7 @@ def phase_fold_aperture_light_curve(light_curve, period_days: float, epoch_btjd:
             continue
         counts[index] = int(selected.sum())
         binned_flux[index] = float(np.median(normalized_flux[selected]))
-        binned_error[index] = float(np.sqrt(np.sum(normalized_error[selected] ** 2)) / selected.sum())
+        binned_error[index] = float(quadrature_sum_divided_by_count(normalized_error[selected], selected.sum()))
     return {
         "phase": phase,
         "normalized_flux": normalized_flux,
@@ -101,11 +110,7 @@ def run_target(target_name: str, *, output_directory: Path | None = None,
         raise ValueError("typeplotback must be white or dark")
     if typefileplot not in {"png", "pdf"}:
         raise ValueError("typefileplot must be png or pdf")
-    time_tag = (datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
-                if time_tag is None else time_tag)
-    if not isinstance(time_tag, str) or not re.fullmatch(r"\d{8}_\d{6}", time_tag):
-        raise ValueError("time_tag must use YYYYMMDD_HHMMSS")
-    datetime.strptime(time_tag, "%Y%m%d_%H%M%S")
+    time_tag = utc_second_timestamp(time_tag, unicode_digits=True)
     target = TARGETS[target_name]
     cache_directory = Path(cache_directory) if cache_directory is not None else lygos.get_cache_path("tess")
     coordinate = tuple(target["coordinates_deg"])  # [deg]
@@ -127,7 +132,7 @@ def run_target(target_name: str, *, output_directory: Path | None = None,
     output_directory.mkdir(parents=True, exist_ok=True)
     slug = "toi1233" if target_name == "TOI-1233" else "wasp121b"
     stem = f"{slug}_sector{target['sector']}_{time_tag}"
-    animation_path = output_directory / f"{stem}_median_subtracted.gif"
+    animation_path = visual_theme_path(output_directory / f"{stem}_median_subtracted.gif", typeplotback)
     phase_curve_path = output_directory / f"{stem}_phase_folded.{typefileplot}"
     manifest_path = output_directory / f"{stem}_provenance.json"
     if any(path.exists() for path in (animation_path, phase_curve_path, manifest_path)):
@@ -179,8 +184,7 @@ def run_target(target_name: str, *, output_directory: Path | None = None,
                 close_figure=True)
     source_path = Path(stack.metadata.get("path", ""))
     if source_path.is_file():
-        print(f"Reading from {source_path}...")
-        source_hash = hashlib.sha256(source_path.read_bytes()).hexdigest()
+        source_hash = file_sha256(source_path, narrator=print)
     else:
         source_hash = None
     manifest = {

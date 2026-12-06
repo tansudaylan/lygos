@@ -3,7 +3,8 @@ lygos
 
 I start with the pixels when I want to understand where a light curve came from.
 Lygos retrieves, processes, visualizes, and animates images from the Transiting
-Exoplanet Survey Satellite (TESS) and the Nancy Grace Roman Space Telescope. Every
+Exoplanet Survey Satellite (TESS) and the Nancy Grace Roman Space Telescope. It also
+aligns saved Rubin DP2 coadd images and draws static RGB composites. Every
 retrieval returns one :class:`~lygos.imagestack.ImageStack`, a time-ordered cube of
 images with times, uncertainties, quality flags, and sky coordinates. The same
 background subtraction, difference imaging, aperture photometry, plotting, and
@@ -30,6 +31,9 @@ into the measured flux.
    * - Roman cutouts
      - OpenUniverse 2024 simulation at IRSA
      - :func:`~lygos.roman.get_roman_cutout`
+   * - Rubin coadd RGB
+     - Saved LSST DP2 deep-coadd FITS images
+     - :func:`~lygos.rubin.read_rubin_coadd`, :func:`~lygos.rubin.make_rubin_rgb`, :func:`~lygos.rubin.draw_rubin_rgb`
 
 No archive account is needed. Only the pixels that are needed are transferred, so a
 cutout time series from hundreds of TESS full-frame images or Roman exposures takes

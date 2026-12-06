@@ -20,7 +20,7 @@ from astropy.coordinates import SkyCoord
 from astropy.io import fits
 from astropy.wcs import WCS, FITSFixedWarning
 from tdpy.plotting import save_figure
-from tdpy.tess import tess_target_visibility
+from tdpy.tess import mollweide_longitude_from_right_ascension, tess_target_visibility
 
 from .imagestack import ImageStack
 
@@ -94,7 +94,7 @@ def plot_tess_sky_coverage(
         covered_fraction * (1.0 - covered_fraction) / sample_count
     )  # [deg^2]
 
-    longitude_rad = np.deg2rad(((180.0 - right_ascension_deg) % 360.0) - 180.0)
+    longitude_rad = mollweide_longitude_from_right_ascension(right_ascension_deg)
     latitude_rad = np.deg2rad(declination_deg)
     figure = plt.figure(figsize=(9.5, 7.0), constrained_layout=True)
     map_axis = figure.add_subplot(2, 1, 1, projection="mollweide")
@@ -225,9 +225,12 @@ def _open_ffi(path: str):
     return fits.open("s3://" + path, use_fsspec=True, fsspec_kwargs={"anon": True})
 
 
+from tdpy.numerics import arithmetic_midpoint
+
+
 def _ffi_time(header) -> float:
     """Return the mid-exposure time of an FFI [day], in BTJD."""
-    return 0.5 * (header["TSTART"] + header["TSTOP"])
+    return arithmetic_midpoint(header["TSTART"], header["TSTOP"])
 
 
 def get_tess_ffi(sector: int, camera: int, ccd: int, index: int = 0, science_only: bool = True) -> ImageStack:

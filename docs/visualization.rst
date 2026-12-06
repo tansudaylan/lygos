@@ -55,3 +55,23 @@ palette for all frames, written by :func:`tdpy.plotting.write_animation`.
    :alt: TESSCut images of RR Lyr over four pulsation cycles with its light curve
    :width: 380px
    :align: center
+
+Static Rubin RGB composites
+---------------------------
+
+Lygos reads saved Rubin DP2 deep-coadd FITS images, aligns bands by WCS, creates
+a Lupton RGB array, and draws it into a caller-owned Matplotlib axis. The caller
+remains responsible for obtaining the coadds and recording target-specific provenance.
+
+.. code-block:: python
+
+   import lygos
+   import matplotlib.pyplot as plt
+
+   images, wcs_by_band = {}, {}
+   for band in ("i", "r", "g"):
+       images[band], wcs_by_band[band] = lygos.read_rubin_coadd(f"ngc4535_{band}.fits")
+   aligned = lygos.align_rubin_bands(images, wcs_by_band, reference_band="i")
+   rgb, stretch = lygos.make_rubin_rgb(aligned["i"], aligned["r"], aligned["g"])
+   figure, axis = plt.subplots()
+   lygos.draw_rubin_rgb(axis, rgb, title="NGC 4535 | DP2 RGB (i/r/g)")

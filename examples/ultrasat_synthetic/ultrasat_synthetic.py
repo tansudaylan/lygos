@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import argparse
-import re
 from pathlib import Path
 
 import matplotlib
@@ -12,8 +11,9 @@ import matplotlib
 matplotlib.use("Agg")
 
 import numpy as np
-from miletos.simulation import generate_ultrasat_time_series
+from miletos.simulation import generate_ultrasat_time_series, seconds_per_day
 from tdpy.cli import add_plot_arguments
+from tdpy.paths import target_filename_slug as _target_slug
 from tdpy.verbosity import print
 
 import lygos
@@ -25,11 +25,6 @@ VISUAL_PATH = EXAMPLE_PATH / "visuals"
 DEFAULT_START_JD = 2462500.0  # [day]
 ULTRASAT_CADENCE_SECONDS = 300.0  # [s]
 ULTRASAT_EXPOSURE_SECONDS = 300.0  # [s]
-
-
-def _target_slug(target: str) -> str:
-    slug = re.sub(r"[^A-Za-z0-9]+", "_", target).strip("_").lower()
-    return slug or "target"
 
 
 def simulate_target(
@@ -62,6 +57,7 @@ def simulate_target(
         exposure_seconds=ULTRASAT_EXPOSURE_SECONDS,
     )
     slug = _target_slug(target)
+    day_seconds = seconds_per_day()  # [s / day]
     result = lygos.init(
         strgmast=target,
         labltarg=f"{target} (synthetic ULTRASAT field)",
@@ -69,7 +65,7 @@ def simulate_target(
         liststrginst=["ULTRASAT"],
         liststrgtypedata=["simutargpartsynt"],
         listtime=[[time_jd]],
-        timeexpo=[[exposure_seconds / 86400.0]],
+        timeexpo=[[exposure_seconds / day_seconds]],
         numbside=[number_side],
         maxmtmagcatl=maximum_catalog_magnitude,
         boolfitt=False,
@@ -82,7 +78,7 @@ def simulate_target(
 
     count_rate_cube = np.asarray(result["cntpdata"], dtype=float)  # [e- s^-1 pixel^-1]
     simulated_times = np.asarray(result["listtime"][0][0], dtype=float)  # [day]
-    exposure_seconds = float(result["timeexpo"][0][0]) * 86400.0  # [s]
+    exposure_seconds = float(result["timeexpo"][0][0]) * day_seconds  # [s]
     if not np.isfinite(exposure_seconds) or not np.isclose(exposure_seconds, ULTRASAT_EXPOSURE_SECONDS):
         raise RuntimeError("Lygos did not retain the requested ULTRASAT exposure")
     if count_rate_cube.shape != (number_side, number_side, simulated_times.size):

@@ -188,6 +188,48 @@ def read_roman_image(record, cache_dir=None, keep_file: bool = True) -> ImageSta
     return stack
 
 
+def read_roman_fits(path, *, science_ext='SCI', error_ext='ERR', quality_ext='DQ',
+                    data_kind, exposure_normalize=False) -> ImageStack:
+    """Read a local observed or simulated Roman detector FITS product.
+
+    ``data_kind`` must be ``'observed'`` or ``'simulated'`` and records provenance,
+    not a verified mission origin. Arrays must be two-dimensional on one grid.
+    Set an extension to None when errors or flags are absent. Values and BUNIT
+    are preserved unless ``exposure_normalize=True``, which divides science and
+    errors by EXPTIME [s]. Do not normalize an existing rate image again.
+    This FITS adapter does not read Roman ASDF data models.
+    """
+    if data_kind not in ('observed', 'simulated'):
+        raise ValueError("data_kind must be 'observed' or 'simulated'")
+    print(f'Reading from {path}...')
+    with fits.open(path, memmap=False) as hdul:
+        header = hdul[0].header.copy()
+        header.update(hdul[science_ext].header)
+        science = np.array(hdul[science_ext].data, dtype=float, copy=True)
+        error = None if error_ext is None else np.array(hdul[error_ext].data, dtype=float, copy=True)
+        flags = np.zeros(science.shape, dtype=np.uint32) if quality_ext is None else np.array(
+            hdul[quality_ext].data, copy=True)
+    if science.ndim != 2 or flags.shape != science.shape or (error is not None and error.shape != science.shape):
+        raise ValueError('SCI, ERR and DQ must be two-dimensional arrays on the same grid')
+    wcs = _quiet_wcs(header)
+    if not wcs.has_celestial:
+        raise ValueError('A celestial WCS is required for a Roman detector image')
+    unit = header.get('BUNIT', '')
+    if exposure_normalize:
+        exposure = header.get('EXPTIME', np.nan)  # [s]
+        if not np.isfinite(exposure) or exposure <= 0:
+            raise ValueError('Exposure normalization requires finite positive EXPTIME [s]')
+        science /= exposure
+        if error is not None:
+            error /= exposure
+        unit = f'({unit})/s' if unit else '1/s'
+    return ImageStack(science, [header.get('MJD-OBS', np.nan)], error=error, wcs=wcs.celestial,
+                      unit=unit, time_format='MJD', mission='Roman', band=header.get('FILTER', '').strip(),
+                      label=f'Roman {data_kind} detector', metadata={
+                          'path': str(path), 'data_kind': data_kind, 'pixel_quality': flags,
+                          'exposure_normalized': exposure_normalize})
+
+
 def get_roman_cutout(target, band: str = "J129", size: int = 41, max_frames: int | None = None,
                      mjd_range: tuple[float, float] | None = None, align: bool = True, survey: str = "TDS",
                      release: str = "preview", kind: str = "simple_model", cache_dir=None) -> ImageStack:

@@ -1,0 +1,70 @@
+{
+  "simulator": "SLSim/SkyPy population rendered by Mejiro with STPSF and GalSim",
+  "population": {
+    "generator": "SLSim/SkyPy rendered by Mejiro",
+    "seed": 2026,
+    "band": "F129",
+    "parent_area_deg2": 0.08,
+    "skypy_configuration": "/Users/tdaylan/Documents/work/git/astromusers/mejiro/mejiro/data/skypy/roman_dev/roman_dev_sca01.yml",
+    "field_galaxy_density_deg2": 180762.5,
+    "arc_magnitude_limit": 23.0,
+    "skypy_sha256": "faf10e8a336413d49208e54c28629fa65592a2659c4c70c931ecf035e77122cd",
+    "attempts": 44037,
+    "external_los": "explicitly omitted",
+    "stamp_extent": "99 percent analytic Sersic light radius plus Einstein radius and 33-pixel PSF padding",
+    "selection": "conditional lenses; intrinsic magnitude/redshift cuts in draw_roman_population",
+    "normalization": "Injection counts are prescribed, not a Roman lens yield forecast"
+  },
+  "galsim_version": "2.7.2",
+  "stpsf_version": "2.1.0",
+  "stpsf_path": "/Users/tdaylan/.cache/stpsf-data",
+  "exposure_time_s": 146.0,
+  "psf_grid_pixels": 1024,
+  "zeropoint_ab": 26.319402188403885,
+  "recommended": {
+    "size": 127,
+    "overlap": 42,
+    "margin": 21,
+    "stride": 85,
+    "quantile": 0.95,
+    "overhead": 2.232387543252595
+  },
+  "best_designs": {
+    "regular grid, most contained": {
+      "design_id": "regular_s97_o73",
+      "contained": 40,
+      "recovered": 2,
+      "cutouts": 28224,
+      "classified_pixel_ratio": 15.89059861137174
+    },
+    "regular grid, most recovered": {
+      "design_id": "regular_s81_o0",
+      "contained": 18,
+      "recovered": 4,
+      "cutouts": 2601,
+      "classified_pixel_ratio": 1.0211478227526702
+    },
+    "source-centered, most contained": {
+      "design_id": "sources_s97_m23",
+      "contained": 40,
+      "recovered": 3,
+      "cutouts": 739,
+      "classified_pixel_ratio": 0.41606974113533574
+    },
+    "source-centered, most recovered": {
+      "design_id": "sources_s65_m21",
+      "contained": 25,
+      "recovered": 6,
+      "cutouts": 172,
+      "classified_pixel_ratio": 0.04348439037840694
+    }
+  },
+  "search_threshold": 13.666618586760398,
+  "designs_metadata": {
+    "match_radius": 4.0,
+    "false_systems": 20,
+    "classifier": "annular excess S/N",
+    "zeropoint": 26.319402188403885
+  },
+  "meaning": "Injected lens sample conditional on bright arcs, not a Roman lens yield"
+}

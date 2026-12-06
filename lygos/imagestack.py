@@ -1,8 +1,8 @@
 """A mission-independent stack of images with times, sky coordinates, and processing methods.
 
-Every retrieval function in :mod:`lygos.tess` and :mod:`lygos.roman` returns an
-:class:`ImageStack`, so the same photometry, background, difference-imaging, and
-visualization tools apply to TESS cutouts, TESS full-frame images, and Roman images.
+Retrieval functions in :mod:`lygos.tess` and :mod:`lygos.roman` return
+:class:`ImageStack` objects, individually or in lists. The same photometry,
+background, difference-imaging, and visualization tools apply to those stacks.
 """
 
 from __future__ import annotations
@@ -12,6 +12,15 @@ from dataclasses import dataclass, field, replace
 import numpy as np
 from astropy.coordinates import SkyCoord
 from astropy.wcs import WCS
+
+from tdpy.grids import circular_aperture_mask
+from tdpy.numerics import nan_quadrature_sum, normalize_by_median
+
+
+def complete_frame_mask(stack):
+    """Select zero-quality frames with finite times and all finite pixels."""
+    return ((stack.quality == 0) & np.isfinite(stack.time)
+            & np.isfinite(stack.flux).all(axis=(1, 2)))
 
 
 def tangent_plane_wcs(center: SkyCoord, size: int, pixel_scale: float) -> WCS:
@@ -218,8 +227,8 @@ class ImageStack:
 
         deviation = _robust_scatter_map(good.flux)
         if good.error is not None:
-            return deviation / np.nanmedian(good.error, axis=0)
-        return deviation / np.nanmedian(deviation)
+            return normalize_by_median(deviation, good.error, ignore_nan=True, axis=0)
+        return normalize_by_median(deviation, ignore_nan=True)
 
     def relative_variability_map(self) -> np.ndarray:
         """Return robust per-pixel variability as a percentage of each pixel's median flux."""
@@ -239,10 +248,9 @@ class ImageStack:
 
         ``center`` is a (column, row) position and defaults to the stack center.
         """
-        rows, columns = np.indices(self.flux.shape[1:])
         if center is None:
             center = ((self.flux.shape[2] - 1) / 2.0, (self.flux.shape[1] - 1) / 2.0)
-        return (columns - center[0]) ** 2 + (rows - center[1]) ** 2 <= radius ** 2
+        return circular_aperture_mask(self.flux.shape[1:], (center[0], center[1]), radius, sparse=False)
 
     def polygon_aperture(self, vertices: np.ndarray) -> np.ndarray:
         """Rasterize a custom polygon into a Boolean aperture mask.
@@ -303,7 +311,7 @@ class ImageStack:
         if background is not None:
             flux = flux - np.nanmedian(self.flux[:, np.asarray(background, dtype=bool)], axis=1)[:, None, None]
         summed = np.nansum(flux[:, aperture], axis=1)
-        error = (np.sqrt(np.nansum(self.error[:, aperture] ** 2, axis=1)) if self.error is not None
+        error = (nan_quadrature_sum(self.error[:, aperture], axis=1) if self.error is not None
                  else np.full(len(self), np.nan))
         return {"time": self.time.copy(), "flux": summed, "flux_error": error, "quality": self.quality.copy(),
                 "unit": self.unit, "time_format": self.time_format}
@@ -328,7 +336,7 @@ class ImageStack:
         flux = np.stack([np.nanmean(good.flux[index == k], axis=0) for k in keep])
         error = None
         if good.error is not None:
-            error = np.stack([np.sqrt(np.nansum(good.error[index == k] ** 2, axis=0)) / np.sum(index == k)
+            error = np.stack([nan_quadrature_sum(good.error[index == k], axis=0) / np.sum(index == k)
                               for k in keep])
         time = np.array([good.time[index == k].mean() for k in keep])  # [day]
         return replace(good, flux=flux, time=time, error=error, quality=np.zeros(keep.size, dtype=int),

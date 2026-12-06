@@ -32,11 +32,15 @@ dependencies = [
   "Pillow",
   "s3fs",
   "scipy",
-  "tdpy @ git+https://github.com/tansudaylan/tdpy.git@35df1703c6b63d6a62f7d44b12cf5928b5d355ed"
+  "tdpy @ git+https://github.com/tansudaylan/tdpy.git"
 ]
 
 [project.optional-dependencies]
 bokeh = ["bokeh>=3.4"]
+lenses = ["chalcedon @ git+https://github.com/tansudaylan/chalcedon.git"]
+simulation = ["mejiro[roman] @ git+https://github.com/AstroMusers/mejiro.git"]
+detector = ["galsim==2.7.2", "stpsf==2.1.0"]
+population = ["slsim==0.1.1", "skypy>=0.5", "colossus==1.3.10", "extinction>=0.4.10", "sncosmo>=2.12", "numpy>=2,<2.4"]
 docs = ["sphinx>=8", "sphinx-rtd-theme>=3"]
 
 [project.urls]
